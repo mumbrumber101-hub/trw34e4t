@@ -1,0 +1,2513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Three Armageddons of Enniscorthy Sweeny — Logic Map Study Tool (v4)</title>
+<style>
+
+  :root {
+    /* Page + ink */
+    --page: #fbfbf8;
+    --page-warm: #f2f1ed;
+    --card: #ffffff;
+    --ink: #0f1115;
+    --ink-soft: #303541;
+    --muted: #5a6475;
+    --rule: #d6d9df;
+
+    /* Accents (academic) */
+    --gold: #c1a35a;        /* parchment-gold */
+    --gold-dark: #7a6230;
+    --wine: #0b1f3a;        /* navy */
+    --wine-dark: #071426;
+    --copper: #a41034;      /* crimson */
+
+    --shadow: 0 10px 28px rgba(0,0,0,.09);
+    --shadow-soft: 0 6px 16px rgba(0,0,0,.07);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Garamond", Georgia, serif;
+    color: var(--ink);
+    background: var(--page);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: var(--wine-dark);
+    color: #fff;
+    padding: 18px 22px 16px;
+    border-bottom: 4px solid rgba(193,163,90,.90);
+  }
+  header .title {
+    font-size: 22px;
+    letter-spacing: .015em;
+    margin: 0;
+  }
+  header .subtitle {
+    margin: 6px 0 0;
+    color: rgba(255,255,255,.84);
+    font-size: 14px;
+    max-width: 80ch;
+  }
+  header .ornament {
+    height: 1px;
+    background: rgba(255,255,255,.18);
+    margin-top: 14px;
+  }
+
+  .app {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 280px;
+  }
+
+  .panel .panel-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--rule);
+    background: linear-gradient(180deg, #fff, var(--page-warm));
+  }
+
+  .panel .node-id {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .panel h2 {
+    margin: 6px 0 6px 0;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  .chip {
+    display: inline-block;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(184,134,11,.10);
+    border: 1px solid rgba(184,134,11,.24);
+    color: var(--gold-dark);
+    margin-top: 6px;
+  }
+
+  .panel .panel-body {
+    padding: 14px 16px;
+    overflow: auto;
+  }
+
+  .panel section {
+    margin: 14px 0;
+  }
+
+  .panel h3 {
+    font-size: 13px;
+    margin: 14px 0 8px;
+    letter-spacing: .02em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+
+  .note p {
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+
+  .note p:last-child { margin-bottom: 0; }
+
+  ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .linklist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .linklist li {
+    margin: 6px 0;
+  }
+  .link {
+    display: inline-flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(216,208,192,.9);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+    text-decoration: none;
+  }
+  .link:hover {
+    border-color: rgba(184,134,11,.45);
+    box-shadow: 0 6px 14px rgba(0,0,0,.06);
+  }
+  .link .k {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--wine);
+    min-width: 2.2em;
+  }
+  .link .t {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .panel .panel-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--rule);
+    background: var(--page-warm);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  button {
+    appearance: none;
+    border: 1px solid rgba(216,208,192,.95);
+    background: #fff;
+    padding: 10px 10px;
+    border-radius: 12px;
+    font: inherit;
+    cursor: pointer;
+  }
+  button:hover {
+    border-color: rgba(184,134,11,.45);
+  }
+  button.primary {
+    border-color: rgba(114,47,55,.35);
+    background: rgba(114,47,55,.08);
+  }
+
+  .stage {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 360px;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 12px;
+    background: linear-gradient(180deg, #fff, var(--page-warm));
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .toolbar .group {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .toolbar input[type="search"] {
+    width: min(520px, 50vw);
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(216,208,192,.95);
+    background: #fff;
+    font: inherit;
+    outline: none;
+  }
+  .toolbar input[type="search"]:focus {
+    border-color: rgba(184,134,11,.55);
+    box-shadow: 0 0 0 3px rgba(184,134,11,.12);
+  }
+
+  .toolbar .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: auto;
+    display: none;
+  }
+  @media (min-width: 980px) {
+    .toolbar .hint { display: block; }
+  }
+
+  .search-results {
+    position: absolute;
+    top: 56px;
+    left: 12px;
+    width: min(520px, 50vw);
+    background: #fff;
+    border: 1px solid rgba(216,208,192,.95);
+    border-radius: 12px;
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+    display: none;
+    z-index: 10;
+  }
+
+  .search-results button {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid rgba(216,208,192,.65);
+    border-radius: 0;
+    text-align: left;
+    padding: 10px 12px;
+    background: #fff;
+  }
+  .search-results button:last-child {
+    border-bottom: none;
+  }
+  .search-results button:hover {
+    background: rgba(184,134,11,.08);
+  }
+  .search-results .row {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .search-results .id {
+    min-width: 2.4em;
+    font-weight: 700;
+    color: var(--wine);
+  }
+  .search-results .txt {
+    color: var(--ink-soft);
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #svgWrap {
+    position: relative;
+    height: 100%;
+    background: var(--page-warm);
+  }
+
+  #svgOverlay {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    background: rgba(255,255,255,.88);
+    border: 1px solid rgba(216,208,192,.95);
+    padding: 8px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    box-shadow: var(--shadow-soft);
+    user-select: none;
+  }
+
+  /* --- Graph highlighting --- */
+  svg .node.selected polygon,
+  svg .node.selected path,
+  svg .node.selected ellipse {
+    stroke: var(--gold) !important;
+    stroke-width: 3.2px !important;
+  }
+  svg .node.neighbor polygon,
+  svg .node.neighbor path,
+  svg .node.neighbor ellipse {
+    stroke: rgba(184,134,11,.72) !important;
+    stroke-width: 2.4px !important;
+  }
+  svg .edge.highlight path {
+    stroke: var(--gold) !important;
+    stroke-width: 2.6px !important;
+  }
+  svg .edge.highlight polygon {
+    fill: var(--gold) !important;
+    stroke: var(--gold) !important;
+  }
+  svg.dim-all .node.dim {
+    opacity: .20;
+  }
+  svg.dim-all .edge.dim {
+    opacity: .14;
+  }
+
+  /* Accessibility */
+  .sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0,0,0,0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  @media (max-width: 980px) {
+    header {
+      padding-bottom: 10px;
+    }
+    .app {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto;
+      min-height: 0;
+    }
+    .panel {
+      order: 2;
+      height: 55vh;
+    }
+    .stage {
+      order: 1;
+      height: 55vh;
+    }
+    .toolbar input[type="search"] {
+      width: 100%;
+    }
+    .search-results {
+      width: calc(100% - 24px);
+    }
+  }
+
+
+  /* ==========================
+     Study-tool enhancements
+     ========================== */
+
+  .chiprow {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+
+  .panel-actions {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  button.icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 12px;
+    display: inline-grid;
+    place-items: center;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .mutedline {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  textarea#userNotes {
+    width: 100%;
+    min-height: 130px;
+    resize: vertical;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(216,208,192,.95);
+    background: #fff;
+    font: inherit;
+    color: var(--ink);
+    outline: none;
+  }
+  textarea#userNotes:focus {
+    border-color: rgba(184,134,11,.55);
+    box-shadow: 0 0 0 3px rgba(184,134,11,.12);
+  }
+
+  .small-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .import-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(216,208,192,.95);
+    background: #fff;
+    cursor: pointer;
+    user-select: none;
+  }
+  .import-label:hover { border-color: rgba(184,134,11,.45); }
+  .import-label input[type="file"] { display:none; }
+
+  .badge {
+    font-size: 12px;
+    color: var(--wine-dark);
+    border: 1px solid rgba(216,208,192,.95);
+    background: rgba(255,255,255,.84);
+    padding: 6px 10px;
+    border-radius: 999px;
+    user-select: none;
+  }
+
+  .filter-panel {
+    position: absolute;
+    top: 44px;
+    right: 0;
+    width: min(320px, 80vw);
+    background: #fff;
+    border: 1px solid rgba(216,208,192,.95);
+    border-radius: 12px;
+    box-shadow: var(--shadow-soft);
+    padding: 10px;
+    display: none;
+    z-index: 25;
+  }
+  .filter-panel.open { display:block; }
+  .filter-panel .row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .filter-panel .row button {
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .filter-panel label {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    padding: 6px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .filter-panel label:hover { background: rgba(184,134,11,.08); }
+  .filter-panel .count {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .hidden { display: none !important; }
+
+  body.panel-collapsed .app {
+    grid-template-columns: 1fr;
+  }
+  body.panel-collapsed .panel {
+    display: none;
+  }
+
+  /* Help modal + toast */
+  .modal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,.45);
+    z-index: 60;
+    padding: 16px;
+  }
+  .modal.open { display:flex; }
+
+  .modal-card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    width: min(760px, 100%);
+    max-height: 85vh;
+    overflow: auto;
+  }
+  .modal-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--rule);
+    background: linear-gradient(180deg, #fff, var(--page-warm));
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-header h2 { margin: 0; font-size: 16px; }
+  .modal-body { padding: 14px 16px; color: var(--ink-soft); }
+  .modal-body ul { margin: 0; padding-left: 18px; }
+  .modal-body li { margin: 8px 0; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,.94);
+    border: 1px solid rgba(216,208,192,.95);
+    border-radius: 12px;
+    box-shadow: var(--shadow-soft);
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    z-index: 70;
+    display: none;
+    max-width: min(760px, calc(100% - 24px));
+  }
+  .toast.show { display:block; }
+
+
+
+  /* ==========================
+     Click-to-open note styling
+     ========================== */
+  .note.clickable { cursor: zoom-in; }
+  .note.clickable p { padding: 6px 8px; border-radius: 10px; }
+  .note.clickable p:hover { background: rgba(184,134,11,.08); }
+
+  /* Larger reading typography inside the note popup */
+  #noteBody { color: var(--ink); }
+  #noteBody p { font-size: 16px; line-height: 1.7; }
+  #noteBody h3 { font-size: 13px; margin: 18px 0 8px; letter-spacing: .02em; text-transform: uppercase; color: var(--ink-soft); }
+
+
+</style>
+</head>
+<body>
+<header>
+  <h1 class="title">The Three Armageddons of Enniscorthy Sweeny</h1>
+  <p class="subtitle">Logic map &amp; close-reading companion: opera as effector → time-consensus / world-line overwrite → denial &amp; prophecy → terminal indifference.</p>
+  <div class="ornament" aria-hidden="true"></div>
+</header>
+
+<div class="app">
+  <aside class="panel" id="panel">
+    <div class="panel-header">
+      <div class="node-id" id="panelNodeId">Select a node</div>
+      <h2 id="panelTitle">Begin anywhere.</h2>
+      <div class="chiprow">
+        <div class="chip" id="panelCategory">—</div>
+        <div class="panel-actions">
+          <button class="icon" id="btnBookmark" title="Bookmark this node (B)" aria-pressed="false">☆</button>
+          <button class="icon" id="btnCopyLink" title="Copy link to this node">🔗</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <section class="note clickable" id="panelNote" tabindex="0" role="button" aria-label="Open note in popup">
+        <p>This map is a <b>logic engine</b>: creator → opera-cycle → world-line overwrite → denial/prophecy → indifference.</p>
+        <p>Tip: start at <b>E2</b> (Tyrrhene Triptych) or <b>E1</b> (Sweeny), then follow arrows.</p>
+      </section>
+
+      <section>
+        <h3>Incoming influences</h3>
+        <ul class="linklist" id="panelIncoming"></ul>
+      </section>
+
+      <section>
+        <h3>Outgoing consequences</h3>
+        <ul class="linklist" id="panelOutgoing"></ul>
+      </section>
+      <section>
+        <h3>Your notes</h3>
+        <textarea id="userNotes" placeholder="Write your synthesis, questions, page refs, and counter-arguments… (autosaves locally)"></textarea>
+        <div class="small-actions">
+          <button id="btnExport" title="Export bookmarks/notes/visited as JSON">Export</button>
+          <label class="import-label" title="Import a previously exported JSON">
+            <span>Import</span>
+            <input type="file" id="importFile" accept="application/json" />
+          </label>
+          <button id="btnClearData" title="Clear saved notes/bookmarks (local to this browser)">Clear</button>
+        </div>
+        <div class="mutedline" id="saveStatus">Saved locally in this browser (private to you).</div>
+      </section>
+
+      <section>
+        <h3>Bookmarks & progress</h3>
+        <ul class="linklist" id="panelBookmarks"></ul>
+        <div class="mutedline" id="progressLine"></div>
+      </section>
+    </div>
+
+    <div class="panel-footer">
+      <button class="primary" id="btnFocus">Center on node</button>
+      <button id="btnFit">Reset view</button>
+    </div>
+  </aside>
+
+  <section class="stage">
+    <div class="toolbar">
+      <div class="group" style="position:relative;">
+        <label class="sr-only" for="search">Search nodes</label>
+        <input id="search" type="search" placeholder="Search… (e.g., E2, Triptych, Paper Army, Sweeny look, Armageddon)" autocomplete="off" />
+        <div class="search-results" id="searchResults"></div>
+      </div>
+
+      <div class="group">
+        <button id="btnStartA1" title="Jump to E1 (Sweeny)">E1</button>
+        <button id="btnStartS0" title="Jump to E2 (Triptych)">E2</button>
+      </div>
+
+            <div class="group" style="position:relative;">
+        <div class="badge" id="progressBadge" title="Visited / total">0/0</div>
+        <button id="btnDimming" title="Toggle neighborhood focus (F)">Focus</button>
+        <button id="btnFilters" title="Filter by category">Filters</button>
+        <button id="btnTogglePanel" title="Show/hide left panel">Panel</button>
+        <button id="btnHelp" title="Help / shortcuts (?)">?</button>
+        <div class="filter-panel" id="filterPanel" aria-label="Category filters"></div>
+      </div>
+
+<div class="hint">Scroll to zoom • Drag to pan • Click to recenter • Click nodes to read • Shift+Click: zoom-focus</div>
+    </div>
+
+    <div id="svgWrap">
+      <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 2.43.0 (0)
+ -->
+<!-- Title: SweenyLogicV3 Pages: 1 -->
+<svg width="2546pt" height="874pt"
+ viewBox="0.00 0.00 2546.00 874.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="logicSvg" style="width:100%; height:100%; display:block;">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 870)">
+<title>SweenyLogicV3</title>
+<polygon fill="white" stroke="transparent" points="-4,4 -4,-870 2542,-870 2542,4 -4,4"/>
+<text text-anchor="middle" x="1269" y="-853.2" font-family="Times,serif" font-size="11.00">The Three Armageddons of Enniscorthy Sweeny — Logic Map (Expanded)</text>
+<g id="clust1" class="cluster">
+<title>cluster_docs</title>
+<path fill="none" stroke="black" d="M20,-338C20,-338 432,-338 432,-338 438,-338 444,-344 444,-350 444,-350 444,-734 444,-734 444,-740 438,-746 432,-746 432,-746 20,-746 20,-746 14,-746 8,-740 8,-734 8,-734 8,-350 8,-350 8,-344 14,-338 20,-338"/>
+<text text-anchor="middle" x="226" y="-733.2" font-family="Times,serif" font-size="11.00">Document Architecture (how we know)</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_mech</title>
+<path fill="none" stroke="black" d="M600,-618C600,-618 1303,-618 1303,-618 1309,-618 1315,-624 1315,-630 1315,-630 1315,-816 1315,-816 1315,-822 1309,-828 1303,-828 1303,-828 600,-828 600,-828 594,-828 588,-822 588,-816 588,-816 588,-630 588,-630 588,-624 594,-618 600,-618"/>
+<text text-anchor="middle" x="951.5" y="-815.2" font-family="Times,serif" font-size="11.00">Mechanisms of Reality (what makes it possible)</text>
+</g>
+<g id="clust3" class="cluster">
+<title>cluster_arm</title>
+<path fill="none" stroke="black" d="M901.5,-374C901.5,-374 2518,-374 2518,-374 2524,-374 2530,-380 2530,-386 2530,-386 2530,-572 2530,-572 2530,-578 2524,-584 2518,-584 2518,-584 901.5,-584 901.5,-584 895.5,-584 889.5,-578 889.5,-572 889.5,-572 889.5,-386 889.5,-386 889.5,-380 895.5,-374 901.5,-374"/>
+<text text-anchor="middle" x="1709.75" y="-571.2" font-family="Times,serif" font-size="11.00">Armageddon Engine (art that acts)</text>
+</g>
+<g id="clust4" class="cluster">
+<title>cluster_conflict</title>
+<path fill="none" stroke="black" d="M594,-90C594,-90 1289,-90 1289,-90 1295,-90 1301,-96 1301,-102 1301,-102 1301,-354 1301,-354 1301,-360 1295,-366 1289,-366 1289,-366 594,-366 594,-366 588,-366 582,-360 582,-354 582,-354 582,-102 582,-102 582,-96 588,-90 594,-90"/>
+<text text-anchor="middle" x="941.5" y="-353.2" font-family="Times,serif" font-size="11.00">Conflict System (who tries to stop / sustain it)</text>
+</g>
+<!-- E13 -->
+<g id="node1" class="node">
+<title>E13</title>
+<polygon fill="none" stroke="black" points="138,-551.5 16,-551.5 16,-510.5 138,-510.5 138,-551.5"/>
+<text text-anchor="middle" x="77" y="-539.5" font-family="Times,serif" font-size="10.00">Document mosaic:</text>
+<text text-anchor="middle" x="77" y="-528.5" font-family="Times,serif" font-size="10.00">11 sections, mixed forms</text>
+<text text-anchor="middle" x="77" y="-517.5" font-family="Times,serif" font-size="10.00">(bio, math, letters, reports)</text>
+</g>
+<!-- E14 -->
+<g id="node2" class="node">
+<title>E14</title>
+<polygon fill="none" stroke="black" points="433.5,-651.5 308.5,-651.5 308.5,-610.5 433.5,-610.5 433.5,-651.5"/>
+<text text-anchor="middle" x="371" y="-639.5" font-family="Times,serif" font-size="10.00">Devonian article:</text>
+<text text-anchor="middle" x="371" y="-628.5" font-family="Times,serif" font-size="10.00">Effector / Time&#45;Consensus</text>
+<text text-anchor="middle" x="371" y="-617.5" font-family="Times,serif" font-size="10.00">Equations (Section Two)</text>
+</g>
+<!-- E13&#45;&gt;E14 -->
+<g id="edge1" class="edge">
+<title>E13&#45;&gt;E14</title>
+<path fill="none" stroke="black" d="M116.87,-551.63C129.75,-558.01 144.3,-564.73 158,-570 203.84,-587.62 256.94,-602.89 298.53,-613.74"/>
+<polygon fill="black" stroke="black" points="297.75,-617.16 308.31,-616.27 299.5,-610.38 297.75,-617.16"/>
+<text text-anchor="middle" x="222" y="-611.8" font-family="Times,serif" font-size="9.00">math section frames plot</text>
+</g>
+<!-- E26 -->
+<g id="node3" class="node">
+<title>E26</title>
+<polygon fill="none" stroke="black" points="428.5,-453.5 313.5,-453.5 313.5,-412.5 428.5,-412.5 428.5,-453.5"/>
+<text text-anchor="middle" x="371" y="-441.5" font-family="Times,serif" font-size="10.00">Woodbine Jr.:</text>
+<text text-anchor="middle" x="371" y="-430.5" font-family="Times,serif" font-size="10.00">Ambiguities &amp; Amnesia</text>
+<text text-anchor="middle" x="371" y="-419.5" font-family="Times,serif" font-size="10.00">(Section Seven)</text>
+</g>
+<!-- E13&#45;&gt;E26 -->
+<g id="edge2" class="edge">
+<title>E13&#45;&gt;E26</title>
+<path fill="none" stroke="black" d="M112.18,-510.29C126.05,-502.52 142.44,-494.1 158,-488 205.36,-469.44 261.11,-455.26 303.56,-445.95"/>
+<polygon fill="black" stroke="black" points="304.46,-449.33 313.5,-443.8 302.98,-442.49 304.46,-449.33"/>
+<text text-anchor="middle" x="222" y="-490.8" font-family="Times,serif" font-size="9.00">ambiguities section frames ontology</text>
+</g>
+<!-- E16 -->
+<g id="node4" class="node">
+<title>E16</title>
+<polygon fill="none" stroke="black" points="429.5,-717.5 312.5,-717.5 312.5,-676.5 429.5,-676.5 429.5,-717.5"/>
+<text text-anchor="middle" x="371" y="-705.5" font-family="Times,serif" font-size="10.00">Chronology / Lists:</text>
+<text text-anchor="middle" x="371" y="-694.5" font-family="Times,serif" font-size="10.00">works + events + tech</text>
+<text text-anchor="middle" x="371" y="-683.5" font-family="Times,serif" font-size="10.00">(time becomes confused)</text>
+</g>
+<!-- E13&#45;&gt;E16 -->
+<g id="edge3" class="edge">
+<title>E13&#45;&gt;E16</title>
+<path fill="none" stroke="black" d="M90.82,-551.83C104.87,-573.04 129.28,-605.5 158,-625 201.56,-654.58 258.37,-673.01 302.22,-683.82"/>
+<polygon fill="black" stroke="black" points="301.68,-687.28 312.22,-686.2 303.3,-680.48 301.68,-687.28"/>
+<text text-anchor="middle" x="222" y="-681.8" font-family="Times,serif" font-size="9.00">chronology as evidence / distortion</text>
+</g>
+<!-- E30 -->
+<g id="node5" class="node">
+<title>E30</title>
+<polygon fill="none" stroke="black" points="436,-585.5 306,-585.5 306,-544.5 436,-544.5 436,-585.5"/>
+<text text-anchor="middle" x="371" y="-573.5" font-family="Times,serif" font-size="10.00">Eastgrave review:</text>
+<text text-anchor="middle" x="371" y="-562.5" font-family="Times,serif" font-size="10.00">Armageddon II judged</text>
+<text text-anchor="middle" x="371" y="-551.5" font-family="Times,serif" font-size="10.00">as world&#45;force (Section Ten)</text>
+</g>
+<!-- E13&#45;&gt;E30 -->
+<g id="edge5" class="edge">
+<title>E13&#45;&gt;E30</title>
+<path fill="none" stroke="black" d="M138.15,-538C183.82,-543.32 246.87,-550.66 295.69,-556.35"/>
+<polygon fill="black" stroke="black" points="295.54,-559.85 305.88,-557.53 296.35,-552.9 295.54,-559.85"/>
+<text text-anchor="middle" x="222" y="-556.8" font-family="Times,serif" font-size="9.00">review links art→history</text>
+</g>
+<!-- E10 -->
+<g id="node6" class="node">
+<title>E10</title>
+<polygon fill="none" stroke="black" points="434,-387.5 308,-387.5 308,-346.5 434,-346.5 434,-387.5"/>
+<text text-anchor="middle" x="371" y="-375.5" font-family="Times,serif" font-size="10.00">Jeremiah Bradford sermon:</text>
+<text text-anchor="middle" x="371" y="-364.5" font-family="Times,serif" font-size="10.00">prophecy &amp; warning</text>
+<text text-anchor="middle" x="371" y="-353.5" font-family="Times,serif" font-size="10.00">(Section Ten)</text>
+</g>
+<!-- E13&#45;&gt;E10 -->
+<g id="edge6" class="edge">
+<title>E13&#45;&gt;E10</title>
+<path fill="none" stroke="black" d="M90.07,-510.18C103.84,-488.2 128.33,-454.03 158,-434 200,-405.66 254.67,-388.76 297.98,-379.03"/>
+<polygon fill="black" stroke="black" points="298.85,-382.42 307.88,-376.88 297.36,-375.58 298.85,-382.42"/>
+<text text-anchor="middle" x="222" y="-436.8" font-family="Times,serif" font-size="9.00">sermon links art→prophecy</text>
+</g>
+<!-- E17 -->
+<g id="node7" class="node">
+<title>E17</title>
+<polygon fill="none" stroke="black" points="420.5,-519.5 321.5,-519.5 321.5,-478.5 420.5,-478.5 420.5,-519.5"/>
+<text text-anchor="middle" x="371" y="-507.5" font-family="Times,serif" font-size="10.00">Detective reports:</text>
+<text text-anchor="middle" x="371" y="-496.5" font-family="Times,serif" font-size="10.00">first&#45;person accounts</text>
+<text text-anchor="middle" x="371" y="-485.5" font-family="Times,serif" font-size="10.00">(Section Nine)</text>
+</g>
+<!-- E13&#45;&gt;E17 -->
+<g id="edge4" class="edge">
+<title>E13&#45;&gt;E17</title>
+<path fill="none" stroke="black" d="M138.19,-519.88C144.86,-518.82 151.57,-517.83 158,-517 209.61,-510.31 268.62,-505.53 311.26,-502.59"/>
+<polygon fill="black" stroke="black" points="311.71,-506.06 321.46,-501.89 311.24,-499.08 311.71,-506.06"/>
+<text text-anchor="middle" x="222" y="-519.8" font-family="Times,serif" font-size="9.00">reports supply ground&#45;truth?</text>
+</g>
+<!-- E15 -->
+<g id="node8" class="node">
+<title>E15</title>
+<polygon fill="none" stroke="black" points="721,-799.5 596,-799.5 596,-758.5 721,-758.5 721,-799.5"/>
+<text text-anchor="middle" x="658.5" y="-787.5" font-family="Times,serif" font-size="10.00">Consensus&#45;Time:</text>
+<text text-anchor="middle" x="658.5" y="-776.5" font-family="Times,serif" font-size="10.00">Time = enclave interaction</text>
+<text text-anchor="middle" x="658.5" y="-765.5" font-family="Times,serif" font-size="10.00">index</text>
+</g>
+<!-- E14&#45;&gt;E15 -->
+<g id="edge7" class="edge">
+<title>E14&#45;&gt;E15</title>
+<path fill="none" stroke="black" d="M418.83,-651.59C427.28,-655.55 435.96,-659.79 444,-664 507.18,-697.13 518.53,-713.43 582,-746 587.3,-748.72 592.87,-751.43 598.49,-754.06"/>
+<polygon fill="black" stroke="black" points="597.4,-757.4 607.95,-758.39 600.31,-751.04 597.4,-757.4"/>
+<text text-anchor="middle" x="513" y="-740.8" font-family="Times,serif" font-size="9.00">defines Time&#45;Consensus</text>
+</g>
+<!-- E19 -->
+<g id="node23" class="node">
+<title>E19</title>
+<polygon fill="none" stroke="black" points="722.5,-139.5 594.5,-139.5 594.5,-98.5 722.5,-98.5 722.5,-139.5"/>
+<text text-anchor="middle" x="658.5" y="-127.5" font-family="Times,serif" font-size="10.00">Math assassins:</text>
+<text text-anchor="middle" x="658.5" y="-116.5" font-family="Times,serif" font-size="10.00">Quartermas + McDearmott</text>
+<text text-anchor="middle" x="658.5" y="-105.5" font-family="Times,serif" font-size="10.00">(+ Grogg)</text>
+</g>
+<!-- E14&#45;&gt;E19 -->
+<g id="edge29" class="edge">
+<title>E14&#45;&gt;E19</title>
+<path fill="none" stroke="black" d="M433.83,-620.42C479.79,-609.01 539.6,-585.89 570,-540 593.82,-504.04 557.83,-187.72 582,-152 583.47,-149.82 585.12,-147.79 586.92,-145.89"/>
+<polygon fill="black" stroke="black" points="589.31,-148.44 594.49,-139.19 584.68,-143.2 589.31,-148.44"/>
+<text text-anchor="middle" x="513" y="-616.8" font-family="Times,serif" font-size="9.00">implications: kill crux?</text>
+</g>
+<!-- E2 -->
+<g id="node15" class="node">
+<title>E2</title>
+<polygon fill="none" stroke="black" points="1286,-533.5 1193,-533.5 1193,-492.5 1286,-492.5 1286,-533.5"/>
+<text text-anchor="middle" x="1239.5" y="-521.5" font-family="Times,serif" font-size="10.00">Tyrrhene Triptych:</text>
+<text text-anchor="middle" x="1239.5" y="-510.5" font-family="Times,serif" font-size="10.00">Armageddon I–III</text>
+<text text-anchor="middle" x="1239.5" y="-499.5" font-family="Times,serif" font-size="10.00">operas as engines</text>
+</g>
+<!-- E30&#45;&gt;E2 -->
+<g id="edge24" class="edge">
+<title>E30&#45;&gt;E2</title>
+<path fill="none" stroke="black" d="M436.09,-569.3C552.62,-576.22 806.83,-587.22 1020,-568 1079.39,-562.65 1094.41,-559.44 1152,-544 1162.16,-541.28 1172.82,-537.9 1183.06,-534.39"/>
+<polygon fill="black" stroke="black" points="1184.43,-537.61 1192.71,-530.99 1182.11,-531.01 1184.43,-537.61"/>
+<text text-anchor="middle" x="812" y="-580.8" font-family="Times,serif" font-size="9.00">review: art as catastrophe</text>
+</g>
+<!-- E6 -->
+<g id="node17" class="node">
+<title>E6</title>
+<polygon fill="none" stroke="black" points="1019.5,-489.5 897.5,-489.5 897.5,-448.5 1019.5,-448.5 1019.5,-489.5"/>
+<text text-anchor="middle" x="958.5" y="-477.5" font-family="Times,serif" font-size="10.00">Armageddon beasts:</text>
+<text text-anchor="middle" x="958.5" y="-466.5" font-family="Times,serif" font-size="10.00">Mammoth → Behemoth →</text>
+<text text-anchor="middle" x="958.5" y="-455.5" font-family="Times,serif" font-size="10.00">Leviathan (×9 scaling)</text>
+</g>
+<!-- E30&#45;&gt;E6 -->
+<g id="edge23" class="edge">
+<title>E30&#45;&gt;E6</title>
+<path fill="none" stroke="black" d="M424.29,-544.33C431.19,-540.67 437.96,-536.55 444,-532 450.54,-527.07 448.73,-521.78 456,-518 595.36,-445.48 785.99,-450.59 887.37,-460.11"/>
+<polygon fill="black" stroke="black" points="887.2,-463.61 897.5,-461.1 887.89,-456.64 887.2,-463.61"/>
+<text text-anchor="middle" x="658.5" y="-475.8" font-family="Times,serif" font-size="9.00">songs of nines reading</text>
+</g>
+<!-- E12 -->
+<g id="node22" class="node">
+<title>E12</title>
+<polygon fill="none" stroke="black" points="2522,-423.5 2426,-423.5 2426,-382.5 2522,-382.5 2522,-423.5"/>
+<text text-anchor="middle" x="2474" y="-411.5" font-family="Times,serif" font-size="10.00">Final Armageddon:</text>
+<text text-anchor="middle" x="2474" y="-400.5" font-family="Times,serif" font-size="10.00">world burning +</text>
+<text text-anchor="middle" x="2474" y="-389.5" font-family="Times,serif" font-size="10.00">indifference</text>
+</g>
+<!-- E10&#45;&gt;E12 -->
+<g id="edge42" class="edge">
+<title>E10&#45;&gt;E12</title>
+<path fill="none" stroke="black" d="M372.15,-346.36C373.63,-294.72 384.51,-158.49 456,-80 520.89,-8.77 561.14,0 657.5,0 657.5,0 657.5,0 2252.5,0 2422.21,0 2462.14,-278.46 2470.78,-372.44"/>
+<polygon fill="black" stroke="black" points="2467.3,-372.8 2471.65,-382.46 2474.27,-372.2 2467.3,-372.8"/>
+<text text-anchor="middle" x="1511" y="-2.8" font-family="Times,serif" font-size="9.00">warning points to final</text>
+</g>
+<!-- E8 -->
+<g id="node26" class="node">
+<title>E8</title>
+<polygon fill="none" stroke="black" points="1020,-174.5 897,-174.5 897,-133.5 1020,-133.5 1020,-174.5"/>
+<text text-anchor="middle" x="958.5" y="-162.5" font-family="Times,serif" font-size="10.00">Drayman’s Alley Murders:</text>
+<text text-anchor="middle" x="958.5" y="-151.5" font-family="Times,serif" font-size="10.00">13 stand&#45;ins killed</text>
+<text text-anchor="middle" x="958.5" y="-140.5" font-family="Times,serif" font-size="10.00">as Sweeny</text>
+</g>
+<!-- E17&#45;&gt;E8 -->
+<g id="edge35" class="edge">
+<title>E17&#45;&gt;E8</title>
+<path fill="none" stroke="black" d="M420.51,-483.3C429.18,-478.79 437.51,-473.1 444,-466 568.05,-330.29 431.86,-182.13 582,-76 686.28,-2.28 845.08,-82.81 918.17,-127.83"/>
+<polygon fill="black" stroke="black" points="916.73,-131.06 927.07,-133.4 920.45,-125.13 916.73,-131.06"/>
+<text text-anchor="middle" x="658.5" y="-78.8" font-family="Times,serif" font-size="9.00">reports narrate killings</text>
+</g>
+<!-- E18 -->
+<g id="node9" class="node">
+<title>E18</title>
+<polygon fill="none" stroke="black" points="1001,-799.5 916,-799.5 916,-758.5 1001,-758.5 1001,-799.5"/>
+<text text-anchor="middle" x="958.5" y="-787.5" font-family="Times,serif" font-size="10.00">Crux&#45;Individual:</text>
+<text text-anchor="middle" x="958.5" y="-776.5" font-family="Times,serif" font-size="10.00">One person keys</text>
+<text text-anchor="middle" x="958.5" y="-765.5" font-family="Times,serif" font-size="10.00">a whole time</text>
+</g>
+<!-- E15&#45;&gt;E18 -->
+<g id="edge8" class="edge">
+<title>E15&#45;&gt;E18</title>
+<path fill="none" stroke="black" d="M721.25,-779C775.79,-779 854.43,-779 905.74,-779"/>
+<polygon fill="black" stroke="black" points="905.94,-782.5 915.94,-779 905.94,-775.5 905.94,-782.5"/>
+<text text-anchor="middle" x="812" y="-781.8" font-family="Times,serif" font-size="9.00">keyed to One Crux</text>
+</g>
+<!-- E1 -->
+<g id="node14" class="node">
+<title>E1</title>
+<polygon fill="none" stroke="black" points="1009,-423.5 908,-423.5 908,-382.5 1009,-382.5 1009,-423.5"/>
+<text text-anchor="middle" x="958.5" y="-411.5" font-family="Times,serif" font-size="10.00">Enniscorthy Sweeny:</text>
+<text text-anchor="middle" x="958.5" y="-400.5" font-family="Times,serif" font-size="10.00">spacious bungler</text>
+<text text-anchor="middle" x="958.5" y="-389.5" font-family="Times,serif" font-size="10.00">known everywhere</text>
+</g>
+<!-- E18&#45;&gt;E1 -->
+<g id="edge9" class="edge">
+<title>E18&#45;&gt;E1</title>
+<path fill="none" stroke="black" d="M915.79,-775.72C876.27,-770.16 819.62,-755.2 792,-715 754.81,-660.87 845.4,-484.67 889.5,-436 892.41,-432.79 895.7,-429.86 899.22,-427.2"/>
+<polygon fill="black" stroke="black" points="901.44,-429.92 907.8,-421.44 897.55,-424.11 901.44,-429.92"/>
+<text text-anchor="middle" x="812" y="-707.8" font-family="Times,serif" font-size="9.00">identifies Sweeny as crux</text>
+</g>
+<!-- E25 -->
+<g id="node10" class="node">
+<title>E25</title>
+<polygon fill="none" stroke="black" points="715.5,-733.5 601.5,-733.5 601.5,-692.5 715.5,-692.5 715.5,-733.5"/>
+<text text-anchor="middle" x="658.5" y="-721.5" font-family="Times,serif" font-size="10.00">Nonexclusive equations:</text>
+<text text-anchor="middle" x="658.5" y="-710.5" font-family="Times,serif" font-size="10.00">multiple universes can</text>
+<text text-anchor="middle" x="658.5" y="-699.5" font-family="Times,serif" font-size="10.00">coexist (Fortean)</text>
+</g>
+<!-- E27 -->
+<g id="node11" class="node">
+<title>E27</title>
+<polygon fill="none" stroke="black" points="1009,-733.5 908,-733.5 908,-692.5 1009,-692.5 1009,-733.5"/>
+<text text-anchor="middle" x="958.5" y="-721.5" font-family="Times,serif" font-size="10.00">Amnesia principle:</text>
+<text text-anchor="middle" x="958.5" y="-710.5" font-family="Times,serif" font-size="10.00">saneness = forgetting</text>
+<text text-anchor="middle" x="958.5" y="-699.5" font-family="Times,serif" font-size="10.00">other event&#45;trains</text>
+</g>
+<!-- E25&#45;&gt;E27 -->
+<g id="edge10" class="edge">
+<title>E25&#45;&gt;E27</title>
+<path fill="none" stroke="black" d="M715.51,-715.21C725.97,-715.54 736.82,-715.83 747,-716 804.77,-716.99 819.23,-717.08 877,-716 883.67,-715.88 890.65,-715.69 897.59,-715.48"/>
+<polygon fill="black" stroke="black" points="897.82,-718.97 907.7,-715.15 897.59,-711.98 897.82,-718.97"/>
+<text text-anchor="middle" x="812" y="-718.8" font-family="Times,serif" font-size="9.00">contradictions require forgetting</text>
+</g>
+<!-- E24 -->
+<g id="node30" class="node">
+<title>E24</title>
+<polygon fill="none" stroke="black" points="1019.5,-337.5 897.5,-337.5 897.5,-296.5 1019.5,-296.5 1019.5,-337.5"/>
+<text text-anchor="middle" x="958.5" y="-325.5" font-family="Times,serif" font-size="10.00">World&#45;Wide War belief:</text>
+<text text-anchor="middle" x="958.5" y="-314.5" font-family="Times,serif" font-size="10.00">war as group&#45;unconscious</text>
+<text text-anchor="middle" x="958.5" y="-303.5" font-family="Times,serif" font-size="10.00">contagion</text>
+</g>
+<!-- E25&#45;&gt;E24 -->
+<g id="edge13" class="edge">
+<title>E25&#45;&gt;E24</title>
+<path fill="none" stroke="black" d="M715.69,-693.1C773.56,-671.36 857.93,-635.81 877,-607 906.36,-562.65 864.48,-414.93 889.5,-368 894.45,-358.72 901.9,-350.66 910.09,-343.85"/>
+<polygon fill="black" stroke="black" points="912.3,-346.57 918.11,-337.72 908.04,-341.02 912.3,-346.57"/>
+<text text-anchor="middle" x="812" y="-681.8" font-family="Times,serif" font-size="9.00">war belongs to Fortean track</text>
+</g>
+<!-- E28 -->
+<g id="node12" class="node">
+<title>E28</title>
+<polygon fill="none" stroke="black" points="1307,-782.5 1172,-782.5 1172,-741.5 1307,-741.5 1307,-782.5"/>
+<text text-anchor="middle" x="1239.5" y="-770.5" font-family="Times,serif" font-size="10.00">Empty Years / Years for Rent:</text>
+<text text-anchor="middle" x="1239.5" y="-759.5" font-family="Times,serif" font-size="10.00">when no train&#45;of&#45;events</text>
+<text text-anchor="middle" x="1239.5" y="-748.5" font-family="Times,serif" font-size="10.00">holds majority acceptance</text>
+</g>
+<!-- E27&#45;&gt;E28 -->
+<g id="edge11" class="edge">
+<title>E27&#45;&gt;E28</title>
+<path fill="none" stroke="black" d="M1009.06,-721.7C1051.47,-729.15 1113.21,-740 1161.97,-748.56"/>
+<polygon fill="black" stroke="black" points="1161.4,-752.01 1171.85,-750.29 1162.61,-745.12 1161.4,-752.01"/>
+<text text-anchor="middle" x="1096" y="-748.8" font-family="Times,serif" font-size="9.00">if no majority, no happening</text>
+</g>
+<!-- E28&#45;&gt;E16 -->
+<g id="edge12" class="edge">
+<title>E28&#45;&gt;E16</title>
+<path fill="none" stroke="black" d="M1171.75,-781.38C1128.82,-792.82 1071.62,-806.17 1020,-812 826.56,-833.85 772.16,-853.66 582,-812 514.43,-797.19 445.97,-753.04 406.33,-723.95"/>
+<polygon fill="black" stroke="black" points="407.95,-720.8 397.84,-717.63 403.77,-726.41 407.95,-720.8"/>
+<text text-anchor="middle" x="812" y="-838.8" font-family="Times,serif" font-size="9.00">chronology breaks / repeats</text>
+</g>
+<!-- E29 -->
+<g id="node13" class="node">
+<title>E29</title>
+<polygon fill="none" stroke="black" points="714,-667.5 603,-667.5 603,-626.5 714,-626.5 714,-667.5"/>
+<text text-anchor="middle" x="658.5" y="-655.5" font-family="Times,serif" font-size="10.00">Designate&#45;creationism:</text>
+<text text-anchor="middle" x="658.5" y="-644.5" font-family="Times,serif" font-size="10.00">worlds built by naming,</text>
+<text text-anchor="middle" x="658.5" y="-633.5" font-family="Times,serif" font-size="10.00">facsimiles, media</text>
+</g>
+<!-- E29&#45;&gt;E2 -->
+<g id="edge17" class="edge">
+<title>E29&#45;&gt;E2</title>
+<path fill="none" stroke="black" d="M714.31,-648.43C826.18,-650.52 1076.57,-650.68 1152,-613 1182.77,-597.63 1207.16,-565.99 1222.09,-542.39"/>
+<polygon fill="black" stroke="black" points="1225.12,-544.15 1227.34,-533.79 1219.14,-540.5 1225.12,-544.15"/>
+<text text-anchor="middle" x="958.5" y="-649.8" font-family="Times,serif" font-size="9.00">make facsimiles / build worlds</text>
+</g>
+<!-- E1&#45;&gt;E2 -->
+<g id="edge18" class="edge">
+<title>E1&#45;&gt;E2</title>
+<path fill="none" stroke="black" d="M1009.06,-416.53C1048.49,-427.92 1104.69,-445.61 1152,-466 1166.28,-472.16 1181.34,-479.88 1194.82,-487.27"/>
+<polygon fill="black" stroke="black" points="1193.43,-490.5 1203.87,-492.31 1196.84,-484.38 1193.43,-490.5"/>
+<text text-anchor="middle" x="1096" y="-468.8" font-family="Times,serif" font-size="9.00">creates the triptych</text>
+</g>
+<!-- E31 -->
+<g id="node27" class="node">
+<title>E31</title>
+<polygon fill="none" stroke="black" points="1020,-271.5 897,-271.5 897,-230.5 1020,-230.5 1020,-271.5"/>
+<text text-anchor="middle" x="958.5" y="-259.5" font-family="Times,serif" font-size="10.00">Old Men’s Menagerie:</text>
+<text text-anchor="middle" x="958.5" y="-248.5" font-family="Times,serif" font-size="10.00">all factions under one roof</text>
+<text text-anchor="middle" x="958.5" y="-237.5" font-family="Times,serif" font-size="10.00">(ménage à treize)</text>
+</g>
+<!-- E1&#45;&gt;E31 -->
+<g id="edge39" class="edge">
+<title>E1&#45;&gt;E31</title>
+<path fill="none" stroke="black" d="M907.72,-397.75C875.63,-391.5 836.48,-377.85 816,-348 791.53,-312.33 840.12,-286.02 887.07,-269.86"/>
+<polygon fill="black" stroke="black" points="888.33,-273.13 896.73,-266.67 886.13,-266.49 888.33,-273.13"/>
+<text text-anchor="middle" x="812" y="-340.8" font-family="Times,serif" font-size="9.00">host / target</text>
+</g>
+<!-- E3 -->
+<g id="node16" class="node">
+<title>E3</title>
+<polygon fill="none" stroke="black" points="1560,-507.5 1462,-507.5 1462,-466.5 1560,-466.5 1560,-507.5"/>
+<text text-anchor="middle" x="1511" y="-495.5" font-family="Times,serif" font-size="10.00">Opera → world&#45;line:</text>
+<text text-anchor="middle" x="1511" y="-484.5" font-family="Times,serif" font-size="10.00">heaving mass buries</text>
+<text text-anchor="middle" x="1511" y="-473.5" font-family="Times,serif" font-size="10.00">old stratum</text>
+</g>
+<!-- E2&#45;&gt;E3 -->
+<g id="edge19" class="edge">
+<title>E2&#45;&gt;E3</title>
+<path fill="none" stroke="black" d="M1286.22,-508.59C1331.78,-504.19 1401.93,-497.43 1451.53,-492.64"/>
+<polygon fill="black" stroke="black" points="1452.16,-496.1 1461.78,-491.65 1451.49,-489.13 1452.16,-496.1"/>
+<text text-anchor="middle" x="1384.5" y="-506.8" font-family="Times,serif" font-size="9.00">operas lay new strata</text>
+</g>
+<!-- E7 -->
+<g id="node18" class="node">
+<title>E7</title>
+<polygon fill="none" stroke="black" points="2301,-427.5 2202,-427.5 2202,-386.5 2301,-386.5 2301,-427.5"/>
+<text text-anchor="middle" x="2251.5" y="-415.5" font-family="Times,serif" font-size="10.00">The Sweeny look:</text>
+<text text-anchor="middle" x="2251.5" y="-404.5" font-family="Times,serif" font-size="10.00">faces stamped by</text>
+<text text-anchor="middle" x="2251.5" y="-393.5" font-family="Times,serif" font-size="10.00">performance / belief</text>
+</g>
+<!-- E3&#45;&gt;E7 -->
+<g id="edge20" class="edge">
+<title>E3&#45;&gt;E7</title>
+<path fill="none" stroke="black" d="M1560.05,-486.63C1594.12,-486.11 1640.91,-484.89 1682,-482 1850.18,-470.18 1891.71,-460.88 2059,-440 2113.76,-433.17 2127.74,-433.06 2182,-423 2185.24,-422.4 2188.56,-421.75 2191.91,-421.06"/>
+<polygon fill="black" stroke="black" points="2192.92,-424.42 2201.97,-418.92 2191.46,-417.58 2192.92,-424.42"/>
+<text text-anchor="middle" x="1865" y="-472.8" font-family="Times,serif" font-size="9.00">world&#45;shift stamps faces</text>
+</g>
+<!-- E4 -->
+<g id="node20" class="node">
+<title>E4</title>
+<polygon fill="none" stroke="black" points="1799,-443.5 1702,-443.5 1702,-402.5 1799,-402.5 1799,-443.5"/>
+<text text-anchor="middle" x="1750.5" y="-431.5" font-family="Times,serif" font-size="10.00">Paper army thesis:</text>
+<text text-anchor="middle" x="1750.5" y="-420.5" font-family="Times,serif" font-size="10.00">war as play&#45;acting</text>
+<text text-anchor="middle" x="1750.5" y="-409.5" font-family="Times,serif" font-size="10.00">with scars + records</text>
+</g>
+<!-- E3&#45;&gt;E4 -->
+<g id="edge21" class="edge">
+<title>E3&#45;&gt;E4</title>
+<path fill="none" stroke="black" d="M1560.06,-474.05C1598.25,-463.76 1651.78,-449.33 1692.2,-438.44"/>
+<polygon fill="black" stroke="black" points="1693.17,-441.8 1701.92,-435.82 1691.35,-435.05 1693.17,-441.8"/>
+<text text-anchor="middle" x="1631" y="-470.8" font-family="Times,serif" font-size="9.00">war memories vs non&#45;events</text>
+</g>
+<!-- E6&#45;&gt;E2 -->
+<g id="edge22" class="edge">
+<title>E6&#45;&gt;E2</title>
+<path fill="none" stroke="black" d="M1019.7,-478.49C1068.05,-486.12 1135.44,-496.75 1182.61,-504.19"/>
+<polygon fill="black" stroke="black" points="1182.23,-507.67 1192.66,-505.77 1183.32,-500.75 1182.23,-507.67"/>
+<text text-anchor="middle" x="1096" y="-500.8" font-family="Times,serif" font-size="9.00">beast&#45;schema underwrites cycle</text>
+</g>
+<!-- E7&#45;&gt;E12 -->
+<g id="edge43" class="edge">
+<title>E7&#45;&gt;E12</title>
+<path fill="none" stroke="black" d="M2301.16,-406.12C2334.98,-405.5 2380.19,-404.68 2415.75,-404.04"/>
+<polygon fill="black" stroke="black" points="2416.04,-407.53 2425.97,-403.85 2415.91,-400.54 2416.04,-407.53"/>
+<text text-anchor="middle" x="2363.5" y="-407.8" font-family="Times,serif" font-size="9.00">indifference as endpoint</text>
+</g>
+<!-- E5 -->
+<g id="node19" class="node">
+<title>E5</title>
+<polygon fill="none" stroke="black" points="1012,-555.5 905,-555.5 905,-514.5 1012,-514.5 1012,-555.5"/>
+<text text-anchor="middle" x="958.5" y="-543.5" font-family="Times,serif" font-size="10.00">Nightmare feedback:</text>
+<text text-anchor="middle" x="958.5" y="-532.5" font-family="Times,serif" font-size="10.00">private terror becomes</text>
+<text text-anchor="middle" x="958.5" y="-521.5" font-family="Times,serif" font-size="10.00">public libretto</text>
+</g>
+<!-- E5&#45;&gt;E2 -->
+<g id="edge25" class="edge">
+<title>E5&#45;&gt;E2</title>
+<path fill="none" stroke="black" d="M1012.31,-530.84C1060.98,-527 1132.97,-521.32 1182.6,-517.41"/>
+<polygon fill="black" stroke="black" points="1183.14,-520.88 1192.84,-516.6 1182.59,-513.9 1183.14,-520.88"/>
+<text text-anchor="middle" x="1096" y="-530.8" font-family="Times,serif" font-size="9.00">nightmares become libretto</text>
+</g>
+<!-- E11 -->
+<g id="node21" class="node">
+<title>E11</title>
+<polygon fill="none" stroke="black" points="2059,-427.5 1931,-427.5 1931,-386.5 2059,-386.5 2059,-427.5"/>
+<text text-anchor="middle" x="1995" y="-415.5" font-family="Times,serif" font-size="10.00">General’s rationalization:</text>
+<text text-anchor="middle" x="1995" y="-404.5" font-family="Times,serif" font-size="10.00">war impossible; sin remains</text>
+<text text-anchor="middle" x="1995" y="-393.5" font-family="Times,serif" font-size="10.00">(face betrays it)</text>
+</g>
+<!-- E4&#45;&gt;E11 -->
+<g id="edge26" class="edge">
+<title>E4&#45;&gt;E11</title>
+<path fill="none" stroke="black" d="M1799.19,-410.25C1805.8,-408.9 1812.54,-407.76 1819,-407 1852.08,-403.13 1888.91,-402.58 1920.22,-403.21"/>
+<polygon fill="black" stroke="black" points="1920.53,-406.72 1930.61,-403.46 1920.7,-399.72 1920.53,-406.72"/>
+<text text-anchor="middle" x="1865" y="-409.8" font-family="Times,serif" font-size="9.00">debate: did wars happen?</text>
+</g>
+<!-- E11&#45;&gt;E7 -->
+<g id="edge28" class="edge">
+<title>E11&#45;&gt;E7</title>
+<path fill="none" stroke="black" d="M2059.24,-407C2099.86,-407 2152.26,-407 2191.94,-407"/>
+<polygon fill="black" stroke="black" points="2192,-410.5 2202,-407 2192,-403.5 2192,-410.5"/>
+<text text-anchor="middle" x="2130.5" y="-409.8" font-family="Times,serif" font-size="9.00">rationality becomes symptom</text>
+</g>
+<!-- E11&#45;&gt;E4 -->
+<g id="edge27" class="edge">
+<title>E11&#45;&gt;E4</title>
+<path fill="none" stroke="black" d="M1930.63,-416.06C1924.01,-416.81 1917.37,-417.48 1911,-418 1877.41,-420.75 1839.72,-422.01 1809.42,-422.58"/>
+<polygon fill="black" stroke="black" points="1808.97,-419.09 1799.03,-422.76 1809.09,-426.09 1808.97,-419.09"/>
+<text text-anchor="middle" x="1865" y="-424.8" font-family="Times,serif" font-size="9.00">technical denial of war</text>
+</g>
+<!-- E19&#45;&gt;E8 -->
+<g id="edge30" class="edge">
+<title>E19&#45;&gt;E8</title>
+<path fill="none" stroke="black" d="M722.93,-114.39C766.64,-112.62 825.85,-113 877,-123 885.54,-124.67 894.36,-127.18 902.88,-130.06"/>
+<polygon fill="black" stroke="black" points="901.75,-133.37 912.34,-133.45 904.11,-126.78 901.75,-133.37"/>
+<text text-anchor="middle" x="812" y="-125.8" font-family="Times,serif" font-size="9.00">attempts trigger substitutions</text>
+</g>
+<!-- E19&#45;&gt;E31 -->
+<g id="edge37" class="edge">
+<title>E19&#45;&gt;E31</title>
+<path fill="none" stroke="black" d="M722.56,-130.39C784.53,-141.78 870.74,-158.29 877,-163 886.61,-170.23 882.24,-177.41 889.5,-187 899.45,-200.15 912.23,-212.95 924.02,-223.61"/>
+<polygon fill="black" stroke="black" points="921.77,-226.29 931.58,-230.29 926.4,-221.04 921.77,-226.29"/>
+<text text-anchor="middle" x="812" y="-165.8" font-family="Times,serif" font-size="9.00">plot + watch</text>
+</g>
+<!-- E20 -->
+<g id="node24" class="node">
+<title>E20</title>
+<polygon fill="none" stroke="black" points="727,-337.5 590,-337.5 590,-296.5 727,-296.5 727,-337.5"/>
+<text text-anchor="middle" x="658.5" y="-325.5" font-family="Times,serif" font-size="10.00">Six detectives:</text>
+<text text-anchor="middle" x="658.5" y="-314.5" font-family="Times,serif" font-size="10.00">Flanagan, Branagan, Hanagan</text>
+<text text-anchor="middle" x="658.5" y="-303.5" font-family="Times,serif" font-size="10.00">Nemo/Remo/Hemo</text>
+</g>
+<!-- E20&#45;&gt;E1 -->
+<g id="edge32" class="edge">
+<title>E20&#45;&gt;E1</title>
+<path fill="none" stroke="black" d="M677.33,-337.54C693.57,-354.66 719.2,-377.98 747,-389 795.23,-408.12 854.53,-410.37 897.88,-408.56"/>
+<polygon fill="black" stroke="black" points="898.18,-412.05 907.99,-408.05 897.83,-405.06 898.18,-412.05"/>
+<text text-anchor="middle" x="812" y="-411.8" font-family="Times,serif" font-size="9.00">protect (officially)</text>
+</g>
+<!-- E20&#45;&gt;E31 -->
+<g id="edge36" class="edge">
+<title>E20&#45;&gt;E31</title>
+<path fill="none" stroke="black" d="M727.07,-319.51C771.27,-318.86 829.41,-313.56 877,-294 883.58,-291.29 883.48,-287.8 889.5,-284 893.58,-281.42 897.9,-278.9 902.3,-276.48"/>
+<polygon fill="black" stroke="black" points="904.2,-279.43 911.38,-271.65 900.91,-273.25 904.2,-279.43"/>
+<text text-anchor="middle" x="812" y="-320.8" font-family="Times,serif" font-size="9.00">live together</text>
+</g>
+<!-- E9 -->
+<g id="node25" class="node">
+<title>E9</title>
+<polygon fill="none" stroke="black" points="725.5,-205.5 591.5,-205.5 591.5,-164.5 725.5,-164.5 725.5,-205.5"/>
+<text text-anchor="middle" x="658.5" y="-193.5" font-family="Times,serif" font-size="10.00">Friends&#45;of&#45;the&#45;Catastrophes:</text>
+<text text-anchor="middle" x="658.5" y="-182.5" font-family="Times,serif" font-size="10.00">Mosco/Tosco/Rosco</text>
+<text text-anchor="middle" x="658.5" y="-171.5" font-family="Times,serif" font-size="10.00">marshals&#45;from&#45;hell</text>
+</g>
+<!-- E9&#45;&gt;E1 -->
+<g id="edge33" class="edge">
+<title>E9&#45;&gt;E1</title>
+<path fill="none" stroke="black" d="M714.39,-205.66C719.18,-209.18 723.52,-213.27 727,-218 761.88,-265.46 706.79,-305.96 747,-349 787.41,-392.26 819.8,-362.76 877,-378 883.9,-379.84 891.1,-381.88 898.23,-383.99"/>
+<polygon fill="black" stroke="black" points="897.29,-387.36 907.87,-386.89 899.3,-380.66 897.29,-387.36"/>
+<text text-anchor="middle" x="812" y="-380.8" font-family="Times,serif" font-size="9.00">keep alive + productive</text>
+</g>
+<!-- E9&#45;&gt;E8 -->
+<g id="edge34" class="edge">
+<title>E9&#45;&gt;E8</title>
+<path fill="none" stroke="black" d="M725.98,-184.95C769.21,-184.11 826.7,-181.45 877,-174 880.21,-173.53 883.47,-172.98 886.76,-172.38"/>
+<polygon fill="black" stroke="black" points="887.52,-175.8 896.65,-170.43 886.16,-168.93 887.52,-175.8"/>
+<text text-anchor="middle" x="812" y="-186.8" font-family="Times,serif" font-size="9.00">preventive killings / tricks</text>
+</g>
+<!-- E9&#45;&gt;E31 -->
+<g id="edge38" class="edge">
+<title>E9&#45;&gt;E31</title>
+<path fill="none" stroke="black" d="M725.64,-199.65C773.44,-210.24 837.93,-224.52 886.76,-235.33"/>
+<polygon fill="black" stroke="black" points="886.1,-238.77 896.62,-237.52 887.62,-231.94 886.1,-238.77"/>
+<text text-anchor="middle" x="812" y="-233.8" font-family="Times,serif" font-size="9.00">guard + manage</text>
+</g>
+<!-- E8&#45;&gt;E7 -->
+<g id="edge31" class="edge">
+<title>E8&#45;&gt;E7</title>
+<path fill="none" stroke="black" d="M983.06,-174.73C995.33,-186.48 1009.84,-201.99 1020,-218 1033.05,-238.56 1021.76,-252.87 1040,-269 1108.22,-329.35 1147.41,-320 1238.5,-320 1238.5,-320 1238.5,-320 1996,-320 2072.93,-320 2156.24,-356.03 2205.86,-381.72"/>
+<polygon fill="black" stroke="black" points="2204.25,-384.82 2214.73,-386.38 2207.51,-378.63 2204.25,-384.82"/>
+<text text-anchor="middle" x="1631" y="-322.8" font-family="Times,serif" font-size="9.00">faces stamped in death</text>
+</g>
+<!-- E32 -->
+<g id="node28" class="node">
+<title>E32</title>
+<polygon fill="none" stroke="black" points="1293,-275.5 1186,-275.5 1186,-234.5 1293,-234.5 1293,-275.5"/>
+<text text-anchor="middle" x="1239.5" y="-263.5" font-family="Times,serif" font-size="10.00">Sextus:</text>
+<text text-anchor="middle" x="1239.5" y="-252.5" font-family="Times,serif" font-size="10.00">caricature / composite</text>
+<text text-anchor="middle" x="1239.5" y="-241.5" font-family="Times,serif" font-size="10.00">subsumes others</text>
+</g>
+<!-- E31&#45;&gt;E32 -->
+<g id="edge40" class="edge">
+<title>E31&#45;&gt;E32</title>
+<path fill="none" stroke="black" d="M1020.04,-251.87C1065.93,-252.53 1128.82,-253.43 1175.34,-254.09"/>
+<polygon fill="black" stroke="black" points="1175.55,-257.6 1185.6,-254.24 1175.65,-250.6 1175.55,-257.6"/>
+<text text-anchor="middle" x="1096" y="-255.8" font-family="Times,serif" font-size="9.00">13 → composite</text>
+</g>
+<!-- E32&#45;&gt;E12 -->
+<g id="edge41" class="edge">
+<title>E32&#45;&gt;E12</title>
+<path fill="none" stroke="black" d="M1293.15,-258.11C1347.46,-261.04 1434.62,-265 1510,-265 1510,-265 1510,-265 2252.5,-265 2334.59,-265 2411.28,-334.58 2448.85,-374.93"/>
+<polygon fill="black" stroke="black" points="2446.29,-377.32 2455.61,-382.34 2451.46,-372.6 2446.29,-377.32"/>
+<text text-anchor="middle" x="1865" y="-267.8" font-family="Times,serif" font-size="9.00">only World/Sweeny/Devil</text>
+</g>
+<!-- E23 -->
+<g id="node29" class="node">
+<title>E23</title>
+<polygon fill="none" stroke="black" points="710,-271.5 607,-271.5 607,-230.5 710,-230.5 710,-271.5"/>
+<text text-anchor="middle" x="658.5" y="-259.5" font-family="Times,serif" font-size="10.00">World Peace League:</text>
+<text text-anchor="middle" x="658.5" y="-248.5" font-family="Times,serif" font-size="10.00">mass belief in spoof</text>
+<text text-anchor="middle" x="658.5" y="-237.5" font-family="Times,serif" font-size="10.00">(map, war, polities)</text>
+</g>
+<!-- E23&#45;&gt;E25 -->
+<g id="edge16" class="edge">
+<title>E23&#45;&gt;E25</title>
+<path fill="none" stroke="black" d="M606.92,-266.75C597.82,-271.25 589.03,-276.91 582,-284 500.53,-366.2 503.9,-410.56 481,-524 465.86,-598.99 450.47,-572.23 582,-680 585.27,-682.68 588.8,-685.18 592.47,-687.5"/>
+<polygon fill="black" stroke="black" points="590.86,-690.62 601.27,-692.61 594.38,-684.57 590.86,-690.62"/>
+<text text-anchor="middle" x="513" y="-526.8" font-family="Times,serif" font-size="9.00">spoof resembles equation&#45;spoof</text>
+</g>
+<!-- E23&#45;&gt;E24 -->
+<g id="edge15" class="edge">
+<title>E23&#45;&gt;E24</title>
+<path fill="none" stroke="black" d="M710.36,-254.81C754.93,-259.02 821.13,-267.37 877,-283 886.22,-285.58 895.78,-288.95 904.96,-292.57"/>
+<polygon fill="black" stroke="black" points="903.77,-295.87 914.35,-296.41 906.42,-289.39 903.77,-295.87"/>
+<text text-anchor="middle" x="812" y="-285.8" font-family="Times,serif" font-size="9.00">organized belief makes war plausible</text>
+</g>
+<!-- E24&#45;&gt;E4 -->
+<g id="edge14" class="edge">
+<title>E24&#45;&gt;E4</title>
+<path fill="none" stroke="black" d="M1019.93,-334.55C1026.67,-336.2 1033.46,-337.73 1040,-339 1279.56,-385.65 1570.01,-410.21 1691.6,-419.08"/>
+<polygon fill="black" stroke="black" points="1691.57,-422.59 1701.79,-419.82 1692.07,-415.61 1691.57,-422.59"/>
+<text text-anchor="middle" x="1384.5" y="-398.8" font-family="Times,serif" font-size="9.00">memories + records vs behavior</text>
+</g>
+</g>
+</svg>
+
+
+
+      <div id="svgOverlay">Scroll: zoom · Drag: pan · Click: recenter · Shift+Click node: zoom-focus</div>
+    </div>
+  </section>
+</div>
+
+
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal-card" role="document">
+    <div class="modal-header">
+      <h2 id="helpTitle">How to use this logic map</h2>
+      <button class="icon" id="btnCloseHelp" title="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <ul>
+        <li><b>Click a node</b> to read its meaning; the map will highlight its immediate causes + consequences.</li>
+        <li><b>Click</b> a node to select it and <b>recenter</b> on it. <b>Shift+Click</b> a node to <b>zoom-focus</b> (fit it with padding).</li>
+        <li><b>Scroll</b> to zoom and <b>drag empty space</b> to pan.</li>
+        <li>Use <b>Search</b> for IDs (E2, E10…) or concepts (“Triptych”, “Paper Army”, “Sweeny look”).</li>
+        <li>Use the <b>E1</b> / <b>E2</b> buttons to jump to key hubs.</li>
+        <li><b>B</b> toggles a bookmark for the selected node; notes + bookmarks autosave locally.</li>
+        <li><b>Filters</b> lets you hide/show whole categories to reduce visual load.</li>
+      </ul>
+      <p class="mutedline">Everything stays self-contained: no external libraries, no servers. Your notes are stored in your browser’s local storage.</p>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+  <div class="modal-card" role="document">
+    <div class="modal-header">
+      <h2 id="noteTitle">Note</h2>
+      <button class="icon" id="btnCloseNote" title="Close">✕</button>
+    </div>
+    <div class="modal-body" id="noteBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script>
+/* ==========================
+   Embedded map data
+   ========================== */
+const NODE_NOTES = {"E1":{"category":"Armageddon Engine","title":"Enniscorthy Sweeny: crux-like artist, spacious bungler","note":["Sweeny is recognized everywhere by people who should not know him — suggesting mythic familiarity that precedes experience.","He is repeatedly described as a ‘spacious bungler’: given room, colors, sounds, and a strange public aura — yet not treated as a classical genius.","In the logic of the story, his personal ‘likability’ is not an exoneration; it intensifies the moral puzzle of catastrophic art."]},"E2":{"category":"Armageddon Engine","title":"Tyrrhene Triptych: Armageddon I–III as an escalating engine","note":["The three Armageddons are presented as an opera cycle whose plots may be ‘silly’ but whose force is volcanic and world-forming.","The triptych structure matters: repetition + escalation becomes the form (and the trap).","The cycle is also a test: whether mass belief can convert art into history."]},"E3":{"category":"Armageddon Engine","title":"Opera → world-line: the ‘new stratum’ metaphor","note":["The operas are framed as having enough heat and heaving mass to bury the old world and leave a new stratum.","People can live entirely inside the variant world an opera created — mistaking it for authenticity.","Catastrophe becomes less a point-event and more a world-versioning process."]},"E4":{"category":"Armageddon Engine","title":"Paper army thesis: war as play-acting with real scars","note":["The ‘paper army’ argument: wars did not happen because people do not behave as if they did — yet memories, records, pensions, and scars persist.","This creates the book’s core diagnostic: institutions can stabilize a non-event until it functions like an event.","The logic forks: either the wars are unreal, or reality itself is a manipulated consensus."]},"E5":{"category":"Armageddon Engine","title":"Nightmare feedback: private terror becomes public libretto","note":["An Emperor complains that Sweeny used his nightmares as material — art siphoning private terror into public script.","The story insists stage time can run backward and flashbacks can kill — because stage events have causal bite.","Apocalypse is also an intimacy violation: interior life is harvested into the catastrophe machine."]},"E6":{"category":"Armageddon Engine","title":"Armageddon beasts: ninefold escalation in the group unconscious","note":["The three wars are personified as beasts — each nine times larger than the last — recognized ‘at every level of the unconscious.’","The beasts turn apocalypse into ritual: propitiation, sacrifice, and perversion are performed in their sight.","Numerology becomes mechanism: escalation is built into the schema."]},"E7":{"category":"Armageddon Engine","title":"The Sweeny look: mass-face as symptom of world-shift","note":["After Armageddon productions, crowds emerge with the ‘Sweeny look’: a shared facial stamp, as if the performance re-skinned them.","The look is both social contagion and metaphysical mark — a way the new world-line announces itself.","It’s also a governance tool: arguments are ‘refuted by a face.’"]},"E11":{"category":"Armageddon Engine","title":"The General’s rationalization: technical denial + moral rot","note":["An old general argues war is impossible (its causes eliminated), while sin remains as solace — a chilling moral bargain.","The narrative counters by noting he bears the Sweeny look: rational talk becomes symptom.","The book’s satire cuts both ways: analysis can be camouflage, but it may also be the only defense."]},"E12":{"category":"Armageddon Engine","title":"Final Armageddon: the apocalypse of indifference","note":["Final Armageddon is burning and the world is ending — yet people do not act as if it is ending.","That indifference is the story’s endpoint: reality and unreality converge when response no longer registers meaning.","The book turns the ‘behavior test’ inside out: non-reaction may prove the fire is unreal — or prove the soul has quit."]},"E13":{"category":"Document Architecture","title":"Document mosaic: the story as a bundle of genres","note":["The narrative isn’t a single voice: it’s built from biographies, mathematical exposition, letters, chronologies, essays, detective reports, reviews, and sermons.","This structure is part of the logic: each genre has its own truth-claims, so contradictions become a feature, not a flaw.","To ‘map the logic,’ you have to map who is speaking, what counts as evidence, and what kind of world that evidence can build."]},"E14":{"category":"Document Architecture","title":"Devonian article: Time-Consensus equations enter the world","note":["Devonian’s ‘Time-Consensus’ work proposes that ‘Time’ (Consensus-Time) behaves like an interaction index of an enclave.","It points toward a ‘One Individual Crux’ — a single key person without whom a whole time collapses.","The document functions like a bomb: it supplies an explanation *and* motivates a murder-plot to save the world."]},"E16":{"category":"Document Architecture","title":"Chronology / lists: evidence that time is breaking","note":["The chronologies read like scholarly apparatus — lists of presidents, popes, books, inventions, and events.","But the lists openly admit gaps and distortions: ‘Empty Years,’ repeated years, and a present that breaks over the past.","The document is both record and symptom: it shows the consensus mechanism failing in real time."]},"E17":{"category":"Document Architecture","title":"Detective reports: ground truth, or another script?","note":["The six detectives provide first-person fragments that feel like ‘facts on the ground.’","But the story keeps asking whether detectives (like critics, generals, and mathematicians) are interpreting reality — or helping manufacture it.","Their presence also creates a surveillance texture: the crux-individual is continually watched, narrated, and managed."]},"E26":{"category":"Document Architecture","title":"Woodbine Jr.: Ambiguities & Amnesia","note":["Woodbine claims ‘ambiguities’ are everywhere: double outlines and extra answers show up in optics, chronologies, and the sensible sciences.","Contradictory truths can coexist — but sanity depends on forgetting most of them.","This gives the philosophical mechanism for why spoof-worlds and real-worlds can occupy the same space."]},"E30":{"category":"Document Architecture","title":"Eastgrave review: the critic as casualty","note":["Eastgrave calls Armageddon II ‘the worst music’ — yet overwhelming because of its volcanic mass.","He argues the operas generate ‘hellish wealth’ that infests society, and he resigns after seeing the Sweeny look stamped on his own face.","The review is a key hinge: a cultural artifact that testifies the art is changing the world."]},"E10":{"category":"Document Architecture","title":"Jeremiah Bradford sermon: prophecy inside a looped year","note":["A sermon (dated ‘1983, the first time around’) warns of Armageddon III / Final Armageddon in apocalyptic scripture cadence.","It sits between literal prophecy and staged rhetoric, mirroring uncertainty about whether catastrophes are real or performed.","In the map, the sermon is a converter: it turns aesthetic horror into moral demand."]},"E15":{"category":"Mechanisms of Reality","title":"Consensus-Time: reality as majority acceptance","note":["Consensus-Time frames ‘time’ as a social-ontological index: what happens is what enough entities accept as happening.","This explains how wars can be ‘real’ in records and memories yet unreal in behavior.","It also explains how art can become history — if it captures sufficient consensus."]},"E18":{"category":"Mechanisms of Reality","title":"Crux-Individual: one person keys a whole time","note":["Devonian’s outline claims each ‘consensus-time’ is keyed onto one individual — remove them and the time collapses.","This makes Sweeny both vital and vulnerable: everyone’s fate depends on him, so everyone has a stake in controlling him.","It turns biography into cosmology: a life becomes an axis of being."]},"E25":{"category":"Mechanisms of Reality","title":"Nonexclusive equations: multiple universes can overlap","note":["Woodbine describes Devonian’s equations as ‘nonexclusive’: true without excluding opposite truths.","This allows overlapping universes (especially if one is ‘Fortean’ / poltergeistic) — which makes ‘contradictory history’ a stable condition.","In this logic, the miracle isn’t that war happens; it’s that rational coherence ever holds."]},"E27":{"category":"Mechanisms of Reality","title":"Amnesia principle: sanity is selective forgetting","note":["The story proposes that contradictions don’t destroy reality by themselves — they destroy *sanity*.","Sanity is maintained by suppressing memory of all but one event-train.","This is why ‘the fixed past’ can be an illusion: it is the past you remember."]},"E28":{"category":"Mechanisms of Reality","title":"Empty Years / Years for Rent: when no event-train wins","note":["The chronology claims that for eight years, no train-of-events held majority acceptance — therefore ‘Nothing Happened.’","It’s a horror-comedy formulation, but it also formalizes the mechanism: without consensus, time produces no history.","These gaps are a pressure point: they expose how manufactured the ‘real timeline’ is."]},"E29":{"category":"Mechanisms of Reality","title":"Designate-creationism: building worlds by naming and facsimile","note":["Sweeny describes a ‘Scandinavian voice’ urging the making of facsimiles and the construction of paltry, deceitful worlds.","New media (phonograph, film, radio, etc.) can reinforce these constructions massively — because machines ‘don’t get tired.’","This is how the Armageddon engine scales: repetition, reproduction, and belief turn art into a world."]},"E19":{"category":"Conflict System","title":"Math assassins: kill the crux to save the world?","note":["Mathematicians (Quartermas, McDearmott, Grogg) read Devonian and conclude the current time is keyed to Sweeny.","They plot assassination as a rational countermeasure — but the attempt is thwarted and the violence metastasizes.","This faction embodies a brutal paradox: to prevent apocalypse, erase the time that contains it."]},"E20":{"category":"Conflict System","title":"Six detectives: the protective chorus","note":["Sweeny hires six private detectives with rhyming / doubling names — a comic surface over a grim function.","They investigate threats, narrate events, and form part of the ‘under-one-roof’ containment strategy.","In the deeper logic, detectives are a narrative device: they convert chaos into reportable ‘casework.’"]},"E9":{"category":"Conflict System","title":"Friends-of-the-Catastrophes: infernal management of creativity","note":["The narration suspects ‘marshals from hell’ who prevent Sweeny’s death and murder those who try to end his role.","They represent a system with operators: agents committed to keeping the artist producing, regardless of casualties.","Whether literal demons or metaphor (bureaucracy, incentives), they are the enforcement arm of the catastrophe machine."]},"E8":{"category":"Conflict System","title":"Drayman’s Alley Murders: substitution killings around the crux","note":["Thirteen people are killed ‘by mistake’ as Sweeny — because, at critical moments, they resemble him through unconscious mimesis and environmental flavoring.","The logic is theatrical: a dramatist can assign emergency roles; random people step into the spotlight and die for the lead.","The murders show the engine consumes by substitution — sacrificial stand-ins replacing the real target."]},"E23":{"category":"Conflict System","title":"World Peace League: mass belief in spoof-worlds","note":["A million-person organization accepts a fabricated world: altered maps, invented polities, and a ‘World-Wide War’ as lived reality.","This is social proof as metaphysics: once belief scales, spoof becomes a candidate for consensus-time.","The League shows the danger of ‘good people’ sustaining catastrophe by sincerity."]},"E24":{"category":"Conflict System","title":"World-Wide War belief: contagion in the group unconscious","note":["War exists as a guilty belief: the sense that a worldwide war already happened and more will follow.","Psychological and institutional vestiges function as ‘second-class evidence’ — enough to haunt, not enough to settle.","This belief-system links the opera cycle, the paper army, and the cults into one contagion-channel."]},"E31":{"category":"Conflict System","title":"Old Men’s Menagerie: containment by cohabitation (ménage à treize)","note":["The story crowds factions into one place: detectives, would-be killers, infernal managers — all under one roof around Sweeny.","It’s both farce and control: the catastrophe machine is monitored, stabilized, and intensified.","Cohabitation becomes a diagram of the whole system: everyone depends on everyone else’s role continuing."]},"E32":{"category":"Conflict System","title":"Sextus: the composite that subsumes the rest","note":["Sextus is presented as a caricature/composite figure who absorbs (subsumes) the others.","At the end, the logic compresses into a final triad: the World, the Sweeny, and the Devil — and Sextus begins ‘on the Sweeny.’","This is the map’s closure mechanism: a many-actor system collapses into three forces and a devouring narrator."]}};
+const EDGES = [{"from": "E13", "to": "E14", "label": "math section frames plot", "style": null}, {"from": "E13", "to": "E26", "label": "ambiguities section frames ontology", "style": null}, {"from": "E13", "to": "E16", "label": "chronology as evidence / distortion", "style": null}, {"from": "E13", "to": "E17", "label": "reports supply ground-truth?", "style": null}, {"from": "E13", "to": "E30", "label": "review links art→history", "style": null}, {"from": "E13", "to": "E10", "label": "sermon links art→prophecy", "style": null}, {"from": "E14", "to": "E15", "label": "defines Time-Consensus", "style": null}, {"from": "E15", "to": "E18", "label": "keyed to One Crux", "style": null}, {"from": "E18", "to": "E1", "label": "identifies Sweeny as crux", "style": null}, {"from": "E25", "to": "E27", "label": "contradictions require forgetting", "style": null}, {"from": "E27", "to": "E28", "label": "if no majority, no happening", "style": null}, {"from": "E28", "to": "E16", "label": "chronology breaks / repeats", "style": null}, {"from": "E25", "to": "E24", "label": "war belongs to Fortean track", "style": null}, {"from": "E24", "to": "E4", "label": "memories + records vs behavior", "style": null}, {"from": "E23", "to": "E24", "label": "organized belief makes war plausible", "style": null}, {"from": "E23", "to": "E25", "label": "spoof resembles equation-spoof", "style": null}, {"from": "E29", "to": "E2", "label": "make facsimiles / build worlds", "style": null}, {"from": "E1", "to": "E2", "label": "creates the triptych", "style": null}, {"from": "E2", "to": "E3", "label": "operas lay new strata", "style": null}, {"from": "E3", "to": "E7", "label": "world-shift stamps faces", "style": null}, {"from": "E3", "to": "E4", "label": "war memories vs non-events", "style": null}, {"from": "E6", "to": "E2", "label": "beast-schema underwrites cycle", "style": null}, {"from": "E30", "to": "E6", "label": "songs of nines reading", "style": null}, {"from": "E30", "to": "E2", "label": "review: art as catastrophe", "style": null}, {"from": "E5", "to": "E2", "label": "nightmares become libretto", "style": null}, {"from": "E4", "to": "E11", "label": "debate: did wars happen?", "style": null}, {"from": "E11", "to": "E4", "label": "technical denial of war", "style": null}, {"from": "E11", "to": "E7", "label": "rationality becomes symptom", "style": null}, {"from": "E14", "to": "E19", "label": "implications: kill crux?", "style": null}, {"from": "E19", "to": "E8", "label": "attempts trigger substitutions", "style": null}, {"from": "E8", "to": "E7", "label": "faces stamped in death", "style": null}, {"from": "E20", "to": "E1", "label": "protect (officially)", "style": null}, {"from": "E9", "to": "E1", "label": "keep alive + productive", "style": null}, {"from": "E9", "to": "E8", "label": "preventive killings / tricks", "style": null}, {"from": "E17", "to": "E8", "label": "reports narrate killings", "style": null}, {"from": "E20", "to": "E31", "label": "live together", "style": null}, {"from": "E19", "to": "E31", "label": "plot + watch", "style": null}, {"from": "E9", "to": "E31", "label": "guard + manage", "style": null}, {"from": "E1", "to": "E31", "label": "host / target", "style": null}, {"from": "E31", "to": "E32", "label": "13 → composite", "style": null}, {"from": "E32", "to": "E12", "label": "only World/Sweeny/Devil", "style": null}, {"from": "E10", "to": "E12", "label": "warning points to final", "style": null}, {"from": "E7", "to": "E12", "label": "indifference as endpoint", "style": null}];
+const PROCESS_CHAIN = ["E1","E2","E3","E4","E5","E6","E7","E8","E9","E10","E11","E12"];
+
+
+/* ==========================
+   Graph indexing
+   ========================== */
+const outgoing = Object.create(null);
+const incoming = Object.create(null);
+for (const e of EDGES) {
+  if (!outgoing[e.from]) outgoing[e.from] = [];
+  if (!incoming[e.to]) incoming[e.to] = [];
+  outgoing[e.from].push(e.to);
+  incoming[e.to].push(e.from);
+}
+
+const ALL_NODE_IDS = Object.keys(NODE_NOTES);
+const TOTAL_NODES = ALL_NODE_IDS.length;
+
+/* Basic label fallback from NODE_NOTES title */
+function nodeTitle(id) {
+  const n = NODE_NOTES[id];
+  return n ? n.title : id;
+}
+function nodeCategory(id) {
+  const n = NODE_NOTES[id];
+  return n ? n.category : "—";
+}
+
+/* ==========================
+   Persistent study state (local)
+   ========================== */
+const STORAGE_KEY = "sweeny_armageddons_logic_map_study_v1";
+const STORAGE_KEY_LEGACY = "elliptical_grave_logic_map_study_v1"; // migration from earlier builds
+
+function defaultState() {
+  return {
+    bookmarks: [],
+    visited: [],
+    notes: {},
+    settings: {
+      dimming: true,
+      panelCollapsed: false,
+      categories: null,      // null means "all categories enabled"
+      lastSelected: "E2",
+    }
+  };
+}
+
+function safeParseJSON(raw) {
+  try { return JSON.parse(raw); } catch (e) { return null; }
+}
+
+function mergeState(base, incoming) {
+  const s = base;
+
+  if (incoming && typeof incoming === "object") {
+    if (Array.isArray(incoming.bookmarks)) s.bookmarks = incoming.bookmarks.filter(x => typeof x === "string");
+    if (Array.isArray(incoming.visited)) s.visited = incoming.visited.filter(x => typeof x === "string");
+    if (incoming.notes && typeof incoming.notes === "object") s.notes = incoming.notes;
+
+    if (incoming.settings && typeof incoming.settings === "object") {
+      s.settings.dimming = ("dimming" in incoming.settings) ? !!incoming.settings.dimming : s.settings.dimming;
+      s.settings.panelCollapsed = ("panelCollapsed" in incoming.settings) ? !!incoming.settings.panelCollapsed : s.settings.panelCollapsed;
+      if (Array.isArray(incoming.settings.categories)) {
+        s.settings.categories = incoming.settings.categories.filter(x => typeof x === "string");
+      } else {
+        s.settings.categories = null;
+      }
+      if (typeof incoming.settings.lastSelected === "string") s.settings.lastSelected = incoming.settings.lastSelected;
+    }
+  }
+  return s;
+}
+
+function loadState() {
+  const base = defaultState();
+  try {
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw && typeof STORAGE_KEY_LEGACY === "string") {
+      raw = localStorage.getItem(STORAGE_KEY_LEGACY);
+    }
+    if (!raw) return base;
+    const parsed = safeParseJSON(raw);
+    return mergeState(base, parsed);
+  } catch (e) {
+    return base;
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (e) {}
+}
+
+let saveTimer = null;
+function saveStateSoon() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    saveState();
+  }, 200);
+}
+
+let STATE = loadState();
+
+/* ==========================
+   DOM references
+   ========================== */
+const svg = document.getElementById("logicSvg");
+
+const panelNodeId = document.getElementById("panelNodeId");
+const panelTitle = document.getElementById("panelTitle");
+const panelCategory = document.getElementById("panelCategory");
+const panelNote = document.getElementById("panelNote");
+const panelIncoming = document.getElementById("panelIncoming");
+const panelOutgoing = document.getElementById("panelOutgoing");
+
+const btnFocus = document.getElementById("btnFocus");
+const btnFit = document.getElementById("btnFit");
+
+const search = document.getElementById("search");
+const searchResults = document.getElementById("searchResults");
+
+const btnStartA1 = document.getElementById("btnStartA1");
+const btnStartS0 = document.getElementById("btnStartS0");
+const btnPrev = document.getElementById("btnPrev");
+const btnNext = document.getElementById("btnNext");
+
+const btnBookmark = document.getElementById("btnBookmark");
+const btnCopyLink = document.getElementById("btnCopyLink");
+const userNotes = document.getElementById("userNotes");
+const btnExport = document.getElementById("btnExport");
+const importFile = document.getElementById("importFile");
+const btnClearData = document.getElementById("btnClearData");
+const saveStatus = document.getElementById("saveStatus");
+const panelBookmarks = document.getElementById("panelBookmarks");
+const progressLine = document.getElementById("progressLine");
+const progressBadge = document.getElementById("progressBadge");
+const btnDimming = document.getElementById("btnDimming");
+const btnFilters = document.getElementById("btnFilters");
+const btnTogglePanel = document.getElementById("btnTogglePanel");
+const filterPanel = document.getElementById("filterPanel");
+const btnHelp = document.getElementById("btnHelp");
+const helpModal = document.getElementById("helpModal");
+const btnCloseHelp = document.getElementById("btnCloseHelp");
+
+// Note popup modal (for reading node notes in a larger window)
+const noteModal = document.getElementById("noteModal");
+const btnCloseNote = document.getElementById("btnCloseNote");
+const noteTitleEl = document.getElementById("noteTitle");
+const noteBodyEl = document.getElementById("noteBody");
+
+const toast = document.getElementById("toast");
+
+/* ==========================
+   Toast
+   ========================== */
+let toastTimer = null;
+function showToast(msg) {
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+    toastTimer = null;
+  }, 1800);
+}
+
+/* ==========================
+   Graph elements
+   ========================== */
+const nodeEls = Object.create(null);
+for (const g of svg.querySelectorAll("g.node")) {
+  const t = g.querySelector("title");
+  const id = t ? t.textContent.trim() : null;
+  if (!id) continue;
+  nodeEls[id] = g;
+
+  g.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const zoomFocus = ev.shiftKey;
+
+    // Select (panel + highlighting)
+    selectNode(id, {focus:false, push:true});
+
+    // Navigation behavior:
+    //   - click: keep current zoom, just recenter on the node
+    //   - Shift+Click: zoom-focus on the node (fit it with padding)
+    if (zoomFocus) {
+      focusOnNode(id);
+    } else {
+      centerOnNode(id);
+    }
+  });
+}
+
+const edgeEls = Object.create(null);
+for (const g of svg.querySelectorAll("g.edge")) {
+  const t = g.querySelector("title");
+  if (!t) continue;
+  const raw = t.textContent.trim(); // e.g., "A1->A2"
+  if (!raw.includes("->")) continue;
+  edgeEls[raw] = g;
+}
+
+let selectedId = null;
+let processIndex = 0;
+
+/* ==========================
+   ViewBox pan/zoom
+   ========================== */
+const initialViewBox = svg.getAttribute("viewBox").split(/\s+/).map(Number);
+let vb = { x: initialViewBox[0], y: initialViewBox[1], w: initialViewBox[2], h: initialViewBox[3] };
+
+function setViewBox(v) {
+  vb = v;
+  svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`);
+}
+
+function resetView() {
+  setViewBox({x: initialViewBox[0], y: initialViewBox[1], w: initialViewBox[2], h: initialViewBox[3]});
+}
+
+/* Pan-only recentering (keeps the current zoom level) */
+function centerOnPoint(x, y) {
+  setViewBox({ x: x - vb.w / 2, y: y - vb.h / 2, w: vb.w, h: vb.h });
+}
+
+/* Recenter on a node without changing zoom (used on normal click) */
+function centerOnNode(id) {
+  const g = nodeEls[id];
+  if (!g) return;
+
+  // bboxToSvg is defined later; function declarations are hoisted.
+  const bb = bboxToSvg(g);
+  if (!bb || !isFinite(bb.x) || !isFinite(bb.y) || !isFinite(bb.w) || !isFinite(bb.h) || bb.w <= 0 || bb.h <= 0) return;
+
+  centerOnPoint(bb.x + bb.w / 2, bb.y + bb.h / 2);
+}
+
+function svgPoint(clientX, clientY) {
+  const pt = svg.createSVGPoint();
+  pt.x = clientX;
+  pt.y = clientY;
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return {x:0,y:0};
+  const inv = ctm.inverse();
+  const p = pt.matrixTransform(inv);
+  return {x: p.x, y: p.y};
+}
+
+svg.addEventListener("wheel", (ev) => {
+  ev.preventDefault();
+  const delta = Math.sign(ev.deltaY);
+  const zoomFactor = delta < 0 ? 0.9 : 1.1;
+
+  const mouse = svgPoint(ev.clientX, ev.clientY);
+  const newW = vb.w * zoomFactor;
+  const newH = vb.h * zoomFactor;
+
+  const mx = mouse.x;
+  const my = mouse.y;
+
+  const newX = mx - (mx - vb.x) * (newW / vb.w);
+  const newY = my - (my - vb.y) * (newH / vb.h);
+
+  setViewBox({x: newX, y: newY, w: newW, h: newH});
+}, {passive:false});
+
+let panning = false;
+let didPan = false;
+let panStart = null;
+let panStartVB = null;
+let panStartClient = {x:0,y:0};
+const CLICK_PAN_THRESHOLD_PX = 6; // px
+
+svg.addEventListener("pointerdown", (ev) => {
+  // Only left-button / primary pointer pans or recenters
+  if (typeof ev.button === "number" && ev.button !== 0) return;
+
+  // Nodes have their own click behavior (select + recenter / zoom-focus)
+  if (ev.target.closest("g.node")) return;
+
+  panning = true;
+  didPan = false;
+  panStartClient = { x: ev.clientX, y: ev.clientY };
+
+  svg.setPointerCapture(ev.pointerId);
+  panStart = svgPoint(ev.clientX, ev.clientY);
+  panStartVB = {...vb};
+});
+
+svg.addEventListener("pointermove", (ev) => {
+  if (!panning) return;
+
+  const dxClient = ev.clientX - panStartClient.x;
+  const dyClient = ev.clientY - panStartClient.y;
+
+  // Don't treat tiny hand jitter as a pan; keeps clicks crisp.
+  if (!didPan && Math.hypot(dxClient, dyClient) < CLICK_PAN_THRESHOLD_PX) return;
+
+  didPan = true;
+  const p = svgPoint(ev.clientX, ev.clientY);
+  const dx = p.x - panStart.x;
+  const dy = p.y - panStart.y;
+  setViewBox({ x: panStartVB.x - dx, y: panStartVB.y - dy, w: panStartVB.w, h: panStartVB.h });
+});
+
+svg.addEventListener("pointerup", (ev) => {
+  if (!panning) return;
+
+  try { svg.releasePointerCapture(ev.pointerId); } catch(e){}
+
+  const wasClick = !didPan;
+  panning = false;
+
+  // Requirement: clicking the map recenters the clicked point.
+  if (wasClick) {
+    const p = svgPoint(ev.clientX, ev.clientY);
+    centerOnPoint(p.x, p.y);
+  }
+});
+
+svg.addEventListener("pointercancel", () => { panning = false; });
+
+/* ==========================
+   Panel rendering helpers
+   ========================== */
+function renderLinkItem(id, opts={}) {
+  const li = document.createElement("li");
+  const wrap = document.createElement("div");
+  wrap.style.display = "flex";
+  wrap.style.alignItems = "center";
+  wrap.style.gap = "8px";
+
+  const a = document.createElement("a");
+  a.className = "link";
+  a.href = "#";
+  a.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    selectNode(id, {focus:true, push:true});
+  });
+
+  const k = document.createElement("span");
+  k.className = "k";
+  k.textContent = id;
+
+  const t = document.createElement("span");
+  t.className = "t";
+  t.textContent = nodeTitle(id);
+
+  a.appendChild(k);
+  a.appendChild(t);
+
+  wrap.appendChild(a);
+
+  if (opts.removable) {
+    const rm = document.createElement("button");
+    rm.className = "icon";
+    rm.title = "Remove bookmark";
+    rm.textContent = "✕";
+    rm.style.width = "32px";
+    rm.style.height = "32px";
+    rm.style.borderRadius = "10px";
+    rm.addEventListener("click", () => {
+      removeBookmark(id);
+    });
+    wrap.appendChild(rm);
+  }
+
+  li.appendChild(wrap);
+  return li;
+}
+
+function fillList(ul, ids) {
+  ul.innerHTML = "";
+  if (!ids || ids.length === 0) {
+    const li = document.createElement("li");
+    li.style.color = "var(--muted)";
+    li.textContent = "—";
+    ul.appendChild(li);
+    return;
+  }
+  for (const id of ids) {
+    ul.appendChild(renderLinkItem(id));
+  }
+}
+
+
+function setPanel(id) {
+  const n = NODE_NOTES[id];
+  panelNodeId.textContent = id;
+  panelTitle.textContent = n ? n.title : id;
+  panelCategory.textContent = n ? n.category : "—";
+
+  panelNote.innerHTML = "";
+  if (n && n.note) {
+    for (const para of n.note) {
+      const p = document.createElement("p");
+      p.textContent = para;
+      panelNote.appendChild(p);
+    }
+  } else {
+    const p = document.createElement("p");
+    p.textContent = "No note found for this node.";
+    panelNote.appendChild(p);
+  }
+
+  fillList(panelIncoming, incoming[id] || []);
+  fillList(panelOutgoing, outgoing[id] || []);
+}
+
+/* ==========================
+   Highlighting
+   ========================== */
+function clearHighlights() {
+  svg.classList.remove("dim-all");
+  for (const id in nodeEls) nodeEls[id].classList.remove("selected","neighbor","dim");
+  for (const key in edgeEls) edgeEls[key].classList.remove("highlight","dim");
+}
+
+function applyNeighborhood(id) {
+  const outs = outgoing[id] || [];
+  const ins = incoming[id] || [];
+
+  if (!STATE.settings.dimming) {
+    for (const n of outs) if (nodeEls[n] && !nodeEls[n].classList.contains("hidden")) nodeEls[n].classList.add("neighbor");
+    for (const n of ins) if (nodeEls[n] && !nodeEls[n].classList.contains("hidden")) nodeEls[n].classList.add("neighbor");
+
+    for (const to of outs) {
+      const key = `${id}->${to}`;
+      if (edgeEls[key] && !edgeEls[key].classList.contains("hidden")) edgeEls[key].classList.add("highlight");
+    }
+    for (const frm of ins) {
+      const key = `${frm}->${id}`;
+      if (edgeEls[key] && !edgeEls[key].classList.contains("hidden")) edgeEls[key].classList.add("highlight");
+    }
+    return;
+  }
+
+  // dim everything by default
+  svg.classList.add("dim-all");
+  for (const nid in nodeEls) {
+    if (!nodeEls[nid].classList.contains("hidden")) nodeEls[nid].classList.add("dim");
+  }
+  for (const ek in edgeEls) {
+    if (!edgeEls[ek].classList.contains("hidden")) edgeEls[ek].classList.add("dim");
+  }
+
+  const keep = new Set([id, ...outs, ...ins]);
+  for (const k of keep) {
+    if (nodeEls[k] && !nodeEls[k].classList.contains("hidden")) nodeEls[k].classList.remove("dim");
+  }
+
+  for (const to of outs) {
+    const key = `${id}->${to}`;
+    if (edgeEls[key] && !edgeEls[key].classList.contains("hidden")) edgeEls[key].classList.remove("dim");
+  }
+  for (const frm of ins) {
+    const key = `${frm}->${id}`;
+    if (edgeEls[key] && !edgeEls[key].classList.contains("hidden")) edgeEls[key].classList.remove("dim");
+  }
+
+  // mark neighbors + highlight connecting edges
+  for (const n of outs) {
+    if (nodeEls[n] && !nodeEls[n].classList.contains("hidden")) nodeEls[n].classList.add("neighbor");
+    const key = `${id}->${n}`;
+    if (edgeEls[key] && !edgeEls[key].classList.contains("hidden")) {
+      edgeEls[key].classList.add("highlight");
+      edgeEls[key].classList.remove("dim");
+    }
+  }
+  for (const n of ins) {
+    if (nodeEls[n] && !nodeEls[n].classList.contains("hidden")) nodeEls[n].classList.add("neighbor");
+    const key = `${n}->${id}`;
+    if (edgeEls[key] && !edgeEls[key].classList.contains("hidden")) {
+      edgeEls[key].classList.add("highlight");
+      edgeEls[key].classList.remove("dim");
+    }
+  }
+}
+
+/* ==========================
+   Focusing (robust bbox)
+   ========================== */
+function bboxToSvg(el) {
+  const bb = el.getBBox();
+  const n = el.getScreenCTM();
+  const s = svg.getScreenCTM();
+  if (!bb || !n || !s) return {x: bb.x, y: bb.y, w: bb.width, h: bb.height};
+
+  let m;
+  try { m = s.inverse().multiply(n); } catch (e) { return {x: bb.x, y: bb.y, w: bb.width, h: bb.height}; }
+
+  function tx(x, y) {
+    const p = svg.createSVGPoint();
+    p.x = x; p.y = y;
+    const r = p.matrixTransform(m);
+    return {x: r.x, y: r.y};
+  }
+
+  const pts = [
+    tx(bb.x, bb.y),
+    tx(bb.x + bb.width, bb.y),
+    tx(bb.x, bb.y + bb.height),
+    tx(bb.x + bb.width, bb.y + bb.height),
+  ];
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  return {x: minX, y: minY, w: (maxX - minX), h: (maxY - minY)};
+}
+
+function focusOnNode(id) {
+  const g = nodeEls[id];
+  if (!g) return;
+  const bb = bboxToSvg(g);
+  if (!isFinite(bb.x) || !isFinite(bb.y) || !isFinite(bb.w) || !isFinite(bb.h) || bb.w <= 0 || bb.h <= 0) {
+    resetView();
+    return;
+  }
+  const pad = Math.max(60, Math.min(220, Math.max(bb.w, bb.h) * 1.2));
+  setViewBox({ x: bb.x - pad, y: bb.y - pad, w: bb.w + pad * 2, h: bb.h + pad * 2 });
+}
+
+/* ==========================
+   Filters (categories)
+   ========================== */
+const ALL_CATEGORIES = Array.from(new Set(ALL_NODE_IDS.map(nodeCategory))).sort();
+const categoryCounts = Object.create(null);
+for (const id of ALL_NODE_IDS) {
+  const cat = nodeCategory(id);
+  categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
+}
+
+function enabledCategoriesSet() {
+  if (!STATE.settings.categories || STATE.settings.categories.length === 0) {
+    return new Set(ALL_CATEGORIES);
+  }
+  return new Set(STATE.settings.categories);
+}
+
+function applyCategoryFilter() {
+  const enabled = enabledCategoriesSet();
+  const hidden = new Set();
+
+  for (const id in nodeEls) {
+    const show = enabled.has(nodeCategory(id));
+    nodeEls[id].classList.toggle("hidden", !show);
+    if (!show) hidden.add(id);
+  }
+
+  for (const e of EDGES) {
+    const key = `${e.from}->${e.to}`;
+    const g = edgeEls[key];
+    if (!g) continue;
+    const showEdge = !hidden.has(e.from) && !hidden.has(e.to);
+    g.classList.toggle("hidden", !showEdge);
+  }
+
+  // If current selection got hidden, keep it visible by enabling its category.
+  if (selectedId && nodeEls[selectedId] && nodeEls[selectedId].classList.contains("hidden")) {
+    const cat = nodeCategory(selectedId);
+    const cats = enabledCategoriesSet();
+    cats.add(cat);
+    STATE.settings.categories = Array.from(cats);
+    saveStateSoon();
+    applyCategoryFilter();
+    showToast("Selection was hidden by filters — re-enabled its category.");
+  }
+}
+
+function renderFilterPanel() {
+  if (!filterPanel) return;
+  filterPanel.innerHTML = "";
+
+  const row = document.createElement("div");
+  row.className = "row";
+  const btnAll = document.createElement("button");
+  btnAll.type = "button";
+  btnAll.textContent = "All";
+  btnAll.addEventListener("click", () => {
+    STATE.settings.categories = null;
+    saveStateSoon();
+    renderFilterPanel();
+    applyCategoryFilter();
+    showToast("All categories shown.");
+  });
+
+  const btnNone = document.createElement("button");
+  btnNone.type = "button";
+  btnNone.textContent = "None";
+  btnNone.addEventListener("click", () => {
+    // Keep at least the selected node's category; otherwise users can "brick" the view.
+    const keep = selectedId ? [nodeCategory(selectedId)] : [ALL_CATEGORIES[0]];
+    STATE.settings.categories = keep;
+    saveStateSoon();
+    renderFilterPanel();
+    applyCategoryFilter();
+    showToast("Reduced to one category.");
+  });
+
+  row.appendChild(btnAll);
+  row.appendChild(btnNone);
+  filterPanel.appendChild(row);
+
+  const enabled = enabledCategoriesSet();
+
+  for (const cat of ALL_CATEGORIES) {
+    const label = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = enabled.has(cat);
+
+    cb.addEventListener("change", () => {
+      const next = enabledCategoriesSet();
+      if (cb.checked) next.add(cat);
+      else next.delete(cat);
+
+      // Ensure at least one category stays enabled
+      if (next.size === 0) {
+        cb.checked = true;
+        showToast("Keep at least one category enabled.");
+        return;
+      }
+
+      STATE.settings.categories = Array.from(next);
+      saveStateSoon();
+      applyCategoryFilter();
+      updateProgress();
+    });
+
+    const span = document.createElement("span");
+    span.textContent = cat;
+
+    const count = document.createElement("span");
+    count.className = "count";
+    count.textContent = String(categoryCounts[cat] || 0);
+
+    label.appendChild(cb);
+    label.appendChild(span);
+    label.appendChild(count);
+    filterPanel.appendChild(label);
+  }
+}
+
+function toggleFilterPanel(force) {
+  if (!filterPanel) return;
+  const open = (typeof force === "boolean") ? force : !filterPanel.classList.contains("open");
+  filterPanel.classList.toggle("open", open);
+}
+
+/* ==========================
+   Bookmarks, notes, progress
+   ========================== */
+function isBookmarked(id) {
+  return !!id && STATE.bookmarks.includes(id);
+}
+
+function updateBookmarkButton() {
+  if (!btnBookmark) return;
+  if (!selectedId) {
+    btnBookmark.textContent = "☆";
+    btnBookmark.setAttribute("aria-pressed","false");
+    return;
+  }
+  const on = isBookmarked(selectedId);
+  btnBookmark.textContent = on ? "★" : "☆";
+  btnBookmark.classList.toggle("primary", on);
+  btnBookmark.setAttribute("aria-pressed", on ? "true" : "false");
+}
+
+function addVisited(id) {
+  if (!id) return;
+  if (!STATE.visited.includes(id)) {
+    STATE.visited.push(id);
+    saveStateSoon();
+  }
+}
+
+function renderBookmarks() {
+  if (!panelBookmarks) return;
+  panelBookmarks.innerHTML = "";
+  const ids = STATE.bookmarks.slice().filter(id => NODE_NOTES[id]).sort((a,b) => a.localeCompare(b));
+  if (ids.length === 0) {
+    const li = document.createElement("li");
+    li.style.color = "var(--muted)";
+    li.textContent = "—";
+    panelBookmarks.appendChild(li);
+    return;
+  }
+  for (const id of ids) {
+    panelBookmarks.appendChild(renderLinkItem(id, {removable:true}));
+  }
+}
+
+function updateProgress() {
+  if (progressBadge) progressBadge.textContent = `${STATE.visited.length}/${TOTAL_NODES}`;
+  if (progressLine) {
+    const b = STATE.bookmarks.length;
+    progressLine.textContent = `Visited ${STATE.visited.length} / ${TOTAL_NODES} nodes • ${b} bookmark${b===1?"":"s"}.`;
+  }
+}
+
+function toggleBookmark(id) {
+  if (!id) return;
+  const idx = STATE.bookmarks.indexOf(id);
+  if (idx >= 0) {
+    STATE.bookmarks.splice(idx, 1);
+    showToast("Bookmark removed.");
+  } else {
+    STATE.bookmarks.push(id);
+    showToast("Bookmarked.");
+  }
+  saveStateSoon();
+  updateBookmarkButton();
+  renderBookmarks();
+  updateProgress();
+}
+
+function removeBookmark(id) {
+  const idx = STATE.bookmarks.indexOf(id);
+  if (idx >= 0) {
+    STATE.bookmarks.splice(idx, 1);
+    saveStateSoon();
+    renderBookmarks();
+    updateProgress();
+    updateBookmarkButton();
+    showToast("Bookmark removed.");
+  }
+}
+
+function loadNotesToTextarea(id) {
+  if (!userNotes) return;
+  userNotes.value = (STATE.notes && STATE.notes[id]) ? String(STATE.notes[id]) : "";
+}
+
+function setSaveStatus(msg) {
+  if (saveStatus) saveStatus.textContent = msg;
+}
+
+/* Autosave notes (debounced) */
+let noteTimer = null;
+if (userNotes) {
+  userNotes.addEventListener("input", () => {
+    if (!selectedId) return;
+    if (!STATE.notes) STATE.notes = {};
+    STATE.notes[selectedId] = userNotes.value;
+    STATE.settings.lastSelected = selectedId;
+    setSaveStatus("Saving…");
+    saveStateSoon();
+
+    if (noteTimer) clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => {
+      setSaveStatus("Saved locally in this browser (private to you).");
+      noteTimer = null;
+    }, 300);
+  });
+}
+
+/* Export / import / clear */
+if (btnExport) {
+  btnExport.addEventListener("click", () => {
+    const payload = {
+      type: "elliptical_grave_logic_map_study_export",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      bookmarks: STATE.bookmarks,
+      visited: STATE.visited,
+      notes: STATE.notes,
+      settings: STATE.settings,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "elliptical_grave_logic_map_notes.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Exported notes/bookmarks.");
+  });
+}
+
+if (importFile) {
+  importFile.addEventListener("change", async (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = safeParseJSON(text);
+      if (!data || (data.type !== "elliptical_grave_logic_map_study_export" && !data.bookmarks && !data.notes)) {
+        showToast("That file doesn't look like an export from this map.");
+        return;
+      }
+
+      // Merge
+      const next = defaultState();
+      mergeState(next, STATE); // current
+      mergeState(next, data);  // imported fields
+      STATE = next;
+      saveState();
+
+      renderFilterPanel();
+      applyCategoryFilter();
+      setPanelCollapsed(STATE.settings.panelCollapsed);
+      updateDimmingButton();
+      renderBookmarks();
+      updateProgress();
+
+      // Refresh selected node
+      const id = (selectedId && NODE_NOTES[selectedId]) ? selectedId : (STATE.settings.lastSelected || "E2");
+      selectNode(id, {focus:false, push:false});
+      showToast("Imported.");
+    } catch (e) {
+      showToast("Import failed.");
+    } finally {
+      importFile.value = "";
+    }
+  });
+}
+
+if (btnClearData) {
+  btnClearData.addEventListener("click", () => {
+    const ok = confirm("Clear saved notes, bookmarks, and visited progress stored in this browser?");
+    if (!ok) return;
+    try { localStorage.removeItem(STORAGE_KEY); } catch(e){}
+    STATE = defaultState();
+    saveState();
+    renderFilterPanel();
+    applyCategoryFilter();
+    setPanelCollapsed(false);
+    updateDimmingButton();
+    renderBookmarks();
+    updateProgress();
+    selectNode("E2", {focus:false, push:true});
+    showToast("Cleared.");
+  });
+}
+
+/* ==========================
+   URL deep-link + history
+   ========================== */
+function setURLToNode(id) {
+  try {
+    const hash = "#" + encodeURIComponent(id);
+    if (location.hash !== hash) history.pushState({id}, "", hash);
+  } catch (e) {
+    location.hash = id;
+  }
+}
+
+window.addEventListener("popstate", () => {
+  const id = decodeURIComponent((location.hash || "").replace("#",""));
+  if (id && NODE_NOTES[id]) {
+    selectNode(id, {focus:false, push:false});
+  }
+});
+
+/* ==========================
+   Selection
+   ========================== */
+function selectNode(id, opts={}) {
+  if (!id || !NODE_NOTES[id]) return;
+
+  selectedId = id;
+  STATE.settings.lastSelected = id;
+  saveStateSoon();
+
+  addVisited(id);
+
+  // Ensure visible under filters
+  if (nodeEls[id] && nodeEls[id].classList.contains("hidden")) {
+    const cat = nodeCategory(id);
+    const cats = enabledCategoriesSet();
+    cats.add(cat);
+    STATE.settings.categories = Array.from(cats);
+    saveStateSoon();
+    renderFilterPanel();
+    applyCategoryFilter();
+  }
+
+  // Highlight + panel
+  clearHighlights();
+  if (nodeEls[id] && !nodeEls[id].classList.contains("hidden")) nodeEls[id].classList.add("selected");
+  applyNeighborhood(id);
+  setPanel(id);
+
+  // Notes + bookmarks UI
+  updateBookmarkButton();
+  loadNotesToTextarea(id);
+  renderBookmarks();
+  updateProgress();
+
+  // Update process index if selecting an S* node
+  const idx = PROCESS_CHAIN.indexOf(id);
+  if (idx >= 0) processIndex = idx;
+
+  if (opts.focus) focusOnNode(id);
+  if (opts.push !== false) setURLToNode(id);
+}
+
+/* Center/reset buttons */
+if (btnFocus) btnFocus.addEventListener("click", () => { if (selectedId) focusOnNode(selectedId); });
+if (btnFit) btnFit.addEventListener("click", () => resetView());
+
+/* Bookmark + copy-link */
+if (btnBookmark) btnBookmark.addEventListener("click", () => { if (selectedId) toggleBookmark(selectedId); });
+
+if (btnCopyLink) {
+  btnCopyLink.addEventListener("click", async () => {
+    if (!selectedId) return;
+    const url = location.href.split("#")[0] + "#" + encodeURIComponent(selectedId);
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("Link copied.");
+    } catch (e) {
+      prompt("Copy link:", url);
+    }
+  });
+}
+
+/* ==========================
+   Search
+   ========================== */
+function normalize(s) { return (s || "").toLowerCase(); }
+
+function searchNodes(q) {
+  const qq = normalize(q).trim();
+  if (!qq) return [];
+  const scored = [];
+
+  for (const id of ALL_NODE_IDS) {
+    const t = nodeTitle(id);
+    const cat = nodeCategory(id);
+    const hay = normalize(id + " " + t + " " + cat);
+    if (!hay.includes(qq)) continue;
+
+    let score = 10;
+    if (normalize(id) === qq) score = 0;
+    else if (normalize(id).startsWith(qq)) score = 1;
+    else if (normalize(t).startsWith(qq)) score = 2;
+    scored.push({id, score});
+  }
+
+  scored.sort((a,b) => a.score - b.score || a.id.localeCompare(b.id));
+  return scored.slice(0, 12).map(x => x.id);
+}
+
+function showResults(ids) {
+  searchResults.innerHTML = "";
+  if (!ids || ids.length === 0) {
+    searchResults.style.display = "none";
+    return;
+  }
+
+  for (const id of ids) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      search.value = "";
+      searchResults.style.display = "none";
+      selectNode(id, {focus:true, push:true});
+    });
+
+    const row = document.createElement("div");
+    row.className = "row";
+
+    const a = document.createElement("span");
+    a.className = "id";
+    a.textContent = id;
+
+    const b = document.createElement("span");
+    b.className = "txt";
+    b.textContent = nodeTitle(id);
+
+    row.appendChild(a);
+    row.appendChild(b);
+    btn.appendChild(row);
+    searchResults.appendChild(btn);
+  }
+  searchResults.style.display = "block";
+}
+
+if (search) {
+  search.addEventListener("input", () => showResults(searchNodes(search.value)));
+
+  search.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      const ids = searchNodes(search.value);
+      if (ids.length > 0) {
+        ev.preventDefault();
+        search.value = "";
+        searchResults.style.display = "none";
+        selectNode(ids[0], {focus:true, push:true});
+      }
+    } else if (ev.key === "Escape") {
+      search.value = "";
+      searchResults.style.display = "none";
+    }
+  });
+}
+
+if (filterPanel) filterPanel.addEventListener("click", (ev) => ev.stopPropagation());
+if (searchResults) searchResults.addEventListener("click", (ev) => ev.stopPropagation());
+
+document.addEventListener("click", () => {
+  if (searchResults) searchResults.style.display = "none";
+  toggleFilterPanel(false);
+});
+
+/* ==========================
+   State-machine stepping (S0→S8)
+   ========================== */
+function selectProcess(idx) {
+  const id = PROCESS_CHAIN[idx];
+  if (id) selectNode(id, {focus:true, push:true});
+}
+
+if (btnPrev) btnPrev.addEventListener("click", () => {
+  processIndex = (processIndex - 1 + PROCESS_CHAIN.length) % PROCESS_CHAIN.length;
+  selectProcess(processIndex);
+});
+
+if (btnNext) btnNext.addEventListener("click", () => {
+  processIndex = (processIndex + 1) % PROCESS_CHAIN.length;
+  selectProcess(processIndex);
+});
+
+if (btnStartA1) btnStartA1.addEventListener("click", () => selectNode("E1", {focus:true, push:true}));
+if (btnStartS0) btnStartS0.addEventListener("click", () => selectNode("E2", {focus:true, push:true}));
+
+/* ==========================
+   Dimming toggle + panel toggle
+   ========================== */
+function updateDimmingButton() {
+  if (!btnDimming) return;
+  btnDimming.textContent = STATE.settings.dimming ? "Focus" : "Full";
+}
+
+if (btnDimming) {
+  btnDimming.addEventListener("click", () => {
+    STATE.settings.dimming = !STATE.settings.dimming;
+    saveStateSoon();
+    updateDimmingButton();
+    if (selectedId) {
+      clearHighlights();
+      if (nodeEls[selectedId] && !nodeEls[selectedId].classList.contains("hidden")) nodeEls[selectedId].classList.add("selected");
+      applyNeighborhood(selectedId);
+    }
+    showToast(STATE.settings.dimming ? "Neighborhood focus ON." : "Neighborhood focus OFF.");
+  });
+}
+
+function setPanelCollapsed(collapsed) {
+  document.body.classList.toggle("panel-collapsed", !!collapsed);
+  STATE.settings.panelCollapsed = !!collapsed;
+  saveStateSoon();
+}
+
+if (btnTogglePanel) {
+  btnTogglePanel.addEventListener("click", () => {
+    const collapsed = !document.body.classList.contains("panel-collapsed");
+    setPanelCollapsed(collapsed);
+    showToast(collapsed ? "Panel hidden." : "Panel shown.");
+  });
+}
+
+/* ==========================
+   Filter panel
+   ========================== */
+if (btnFilters) btnFilters.addEventListener("click", (ev) => {
+  ev.stopPropagation();
+  toggleFilterPanel();
+});
+
+/* ==========================
+   Help modal
+   ========================== */
+function openHelp() {
+  if (!helpModal) return;
+  helpModal.classList.add("open");
+}
+function closeHelp() {
+  if (!helpModal) return;
+  helpModal.classList.remove("open");
+}
+if (btnHelp) btnHelp.addEventListener("click", (ev) => { ev.stopPropagation(); openHelp(); });
+if (btnCloseHelp) btnCloseHelp.addEventListener("click", closeHelp);
+if (helpModal) helpModal.addEventListener("click", (ev) => { if (ev.target === helpModal) closeHelp(); });
+
+/* ==========================
+   Note modal (click a node-note to open a reading popup)
+   ========================== */
+function openNote(id) {
+  if (!noteModal || !noteTitleEl || !noteBodyEl) return;
+  const n = NODE_NOTES[id];
+  if (!n) return;
+
+  noteTitleEl.textContent = `${id} — ${n.title || id}`;
+  noteBodyEl.innerHTML = "";
+
+  if (n.category) {
+    const cat = document.createElement("div");
+    cat.className = "chip";
+    cat.textContent = n.category;
+    cat.style.marginBottom = "12px";
+    noteBodyEl.appendChild(cat);
+  }
+
+  if (Array.isArray(n.note) && n.note.length) {
+    for (const para of n.note) {
+      const p = document.createElement("p");
+      p.textContent = para;
+      noteBodyEl.appendChild(p);
+    }
+  } else {
+    const p = document.createElement("p");
+    p.textContent = "No note found for this node.";
+    noteBodyEl.appendChild(p);
+  }
+
+  noteModal.classList.add("open");
+}
+
+function closeNote() {
+  if (!noteModal) return;
+  noteModal.classList.remove("open");
+}
+
+if (btnCloseNote) btnCloseNote.addEventListener("click", closeNote);
+if (noteModal) noteModal.addEventListener("click", (ev) => { if (ev.target === noteModal) closeNote(); });
+
+if (panelNote) {
+  panelNote.addEventListener("click", () => {
+    if (!selectedId) return;
+
+    // If user is selecting text, don't pop the modal.
+    const sel = window.getSelection ? String(window.getSelection()) : "";
+    if (sel && sel.trim().length) return;
+
+    openNote(selectedId);
+  });
+
+  panelNote.addEventListener("keydown", (ev) => {
+    if ((ev.key === "Enter" || ev.key === " ") && selectedId) {
+      ev.preventDefault();
+      openNote(selectedId);
+    }
+  });
+}
+
+
+/* ==========================
+   Keyboard shortcuts
+   ========================== */
+document.addEventListener("keydown", (ev) => {
+  const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : "";
+  const inField = tag === "input" || tag === "textarea";
+
+  if (ev.key === "Escape") {
+    if (helpModal && helpModal.classList.contains("open")) closeHelp();
+    if (noteModal && noteModal.classList.contains("open")) closeNote();
+    toggleFilterPanel(false);
+    if (searchResults) searchResults.style.display = "none";
+    return;
+  }
+
+  if (inField) return;
+
+  if (ev.key === "/") {
+    ev.preventDefault();
+    if (search) search.focus();
+  } else if (ev.key === "?" ) {
+    ev.preventDefault();
+    openHelp();
+  } else if ((ev.key === "b" || ev.key === "B") && selectedId) {
+    ev.preventDefault();
+    toggleBookmark(selectedId);
+  } else if ((ev.key === "f" || ev.key === "F")) {
+    ev.preventDefault();
+    if (btnDimming) btnDimming.click();
+  } else if ((ev.key === "n" || ev.key === "N") && selectedId) {
+    ev.preventDefault();
+    focusOnNode(selectedId);
+  }
+});
+
+/* ==========================
+   Boot sequence
+   ========================== */
+renderFilterPanel();
+applyCategoryFilter();
+setPanelCollapsed(STATE.settings.panelCollapsed);
+updateDimmingButton();
+renderBookmarks();
+updateProgress();
+
+const hashId = decodeURIComponent((location.hash || "").replace("#",""));
+const initialId = (hashId && NODE_NOTES[hashId]) ? hashId : (STATE.settings.lastSelected && NODE_NOTES[STATE.settings.lastSelected] ? STATE.settings.lastSelected : "E2");
+selectNode(initialId, {focus:false, push:false});
+
+</script>
+</body>
+</html>
